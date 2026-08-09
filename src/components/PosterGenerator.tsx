@@ -99,6 +99,19 @@ const TEMPLATE_PRESETS: TemplatePreset[] = [
   },
 ];
 
+const drawGradientFallback = (
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  colors: [string, string]
+) => {
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, colors[0]);
+  gradient.addColorStop(1, colors[1]);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+};
+
 export default function PosterGenerator({ showToast, userEmail, onLoginClick }: PosterGeneratorProps) {
   const [url, setUrl] = useState("https://happyqr.com");
   const [selectedTemplate, setSelectedTemplate] = useState<TemplatePreset>(TEMPLATE_PRESETS[0]);
@@ -308,19 +321,6 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
       drawPoster();
     }
   }, [url, selectedTemplate, title, scanMeText, bgImageSrc, userEmail]);
-
-  const drawGradientFallback = (
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    colors: [string, string]
-  ) => {
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, colors[0]);
-    gradient.addColorStop(1, colors[1]);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-  };
 
   const handleDownloadPoster = () => {
     const canvas = canvasRef.current;

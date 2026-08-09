@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
+import { rateLimit } from "../rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+    
+    // Limit to 20 uploads per IP per 24 hours
+    const limitCheck = rateLimit(ip, 20, 24 * 60 * 60 * 1000);
+    if (!limitCheck.success) {
+      return NextResponse.json(
+        { error: "Too many uploads. Please try again tomorrow." },
+        { status: 429 }
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     if (!file) {

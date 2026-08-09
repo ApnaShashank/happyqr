@@ -344,10 +344,11 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
               </div>
             </div>
             <div className="form-group">
-              <label className="form-label">Size</label>
+              <label className="form-label" htmlFor="bulk-size">Size</label>
               <div className="slider-row">
                 <input
                   type="range"
+                  id="bulk-size"
                   className="form-slider"
                   min={128}
                   max={512}
@@ -359,8 +360,9 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
               </div>
             </div>
             <div className="form-group">
-              <label className="form-label">Error Correction</label>
+              <label className="form-label" htmlFor="bulk-level">Error Correction</label>
               <select
+                id="bulk-level"
                 className="form-select"
                 value={settings.level}
                 onChange={(e) => updateSetting("level", e.target.value as QRSettings["level"])}

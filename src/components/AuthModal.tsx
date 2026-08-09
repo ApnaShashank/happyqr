@@ -33,9 +33,20 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
+    setErrorMsg("");
+    setEmail("");
+    setPassword("");
+    setName("");
+
+    // Register active callbacks globally so initialize doesn't capture outdated closures
+    (window as any).googleLoginCallback = (emailStr: string) => {
+      onLoginSuccess(emailStr);
+      onClose();
+    };
 
     let intervalId: any;
 
@@ -49,16 +60,20 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
             return;
           }
 
-          (window as any).google.accounts.id.initialize({
-            client_id: clientId,
-            callback: (response: any) => {
-              const decoded = decodeJwt(response.credential);
-              if (decoded && decoded.email) {
-                onLoginSuccess(decoded.email);
-                onClose();
-              }
-            },
-          });
+          if (!(window as any).googleAccountsInitialized) {
+            (window as any).google.accounts.id.initialize({
+              client_id: clientId,
+              callback: (response: any) => {
+                const decoded = decodeJwt(response.credential);
+                if (decoded && decoded.email) {
+                  if (typeof (window as any).googleLoginCallback === "function") {
+                    (window as any).googleLoginCallback(decoded.email);
+                  }
+                }
+              },
+            });
+            (window as any).googleAccountsInitialized = true;
+          }
 
           const btnContainer = document.getElementById("google-signin-btn");
           if (btnContainer) {
@@ -79,15 +94,24 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
     initializeGoogle();
     intervalId = setInterval(initializeGoogle, 300);
 
-    return () => clearInterval(intervalId);
-  }, [isOpen]);
+    return () => {
+      clearInterval(intervalId);
+      (window as any).googleLoginCallback = null;
+    };
+  }, [isOpen, onLoginSuccess, onClose]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
     if (!email || !password || (!isLoginTab && !name)) {
-      alert("Please fill all required fields");
+      setErrorMsg("Please fill all required fields");
+      return;
+    }
+
+    if (email.trim().toLowerCase() === "shashank8808108802@gmail.com") {
+      setErrorMsg("For security reasons, the Administrator account can only log in using Google Sign-In.");
       return;
     }
 
@@ -110,6 +134,25 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
         <p className="modal-desc">
           {isLoginTab ? "Sign in to access advanced template settings" : "Sign up for HappyQR"}
         </p>
+
+        {errorMsg && (
+          <div
+            style={{
+              background: "rgba(239, 68, 68, 0.1)",
+              border: "1px solid rgba(239, 68, 68, 0.2)",
+              color: "var(--accent-red)",
+              padding: "10px 14px",
+              borderRadius: "var(--radius-md)",
+              fontSize: "12px",
+              fontWeight: 600,
+              marginTop: "12px",
+              textAlign: "center",
+              lineHeight: "1.4"
+            }}
+          >
+            {errorMsg}
+          </div>
+        )}
 
         <div style={{ marginTop: "16px", marginBottom: "16px", minHeight: "40px", display: "flex", justifyContent: "center", alignItems: "center", width: "100%" }}>
           <div id="google-signin-btn" style={{ display: "flex", justifyContent: "center", width: "100%" }} />

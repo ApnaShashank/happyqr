@@ -1,17 +1,37 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import QRGenerator from "@/components/QRGenerator";
-import BulkGenerator from "@/components/BulkGenerator";
-import PosterGenerator from "@/components/PosterGenerator";
-import AdminPanel from "@/components/AdminPanel";
-import HistoryPanel from "@/components/HistoryPanel";
 import ToastContainer from "@/components/Toast";
-import AuthModal from "@/components/AuthModal";
 import { useQRHistory } from "@/hooks/useQRHistory";
 import { useToast } from "@/hooks/useToast";
+
+const BulkGenerator = dynamic(() => import("@/components/BulkGenerator"), {
+  ssr: false,
+  loading: () => <div className="card" style={{ padding: "48px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
+});
+
+const PosterGenerator = dynamic(() => import("@/components/PosterGenerator"), {
+  ssr: false,
+  loading: () => <div className="card" style={{ padding: "48px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
+});
+
+const AdminPanel = dynamic(() => import("@/components/AdminPanel"), {
+  ssr: false,
+  loading: () => <div className="card" style={{ padding: "48px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
+});
+
+const HistoryPanel = dynamic(() => import("@/components/HistoryPanel"), {
+  ssr: false,
+  loading: () => <div className="card" style={{ padding: "48px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
+});
+
+const AuthModal = dynamic(() => import("@/components/AuthModal"), {
+  ssr: false
+});
 import { 
   Palette, 
   Image as ImageIcon, 
@@ -125,16 +145,17 @@ const FAQ_ITEMS = [
 function FAQAccordion() {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   return (
-    <div className="faq-list" role="list">
+    <div className="faq-list">
       {FAQ_ITEMS.map((item, i) => (
         <div
           key={i}
           className={`faq-item ${openIdx === i ? "open" : ""}`}
-          role="listitem"
         >
           <button
+            id={`faq-question-${i}`}
             className="faq-question"
             aria-expanded={openIdx === i}
+            aria-controls={`faq-answer-${i}`}
             onClick={() => setOpenIdx(openIdx === i ? null : i)}
           >
             <span>{item.q}</span>
@@ -144,7 +165,13 @@ function FAQAccordion() {
               size={18}
             />
           </button>
-          <div className="faq-answer" aria-hidden={openIdx !== i}>
+          <div
+            id={`faq-answer-${i}`}
+            className="faq-answer"
+            role="region"
+            aria-labelledby={`faq-question-${i}`}
+            style={{ display: openIdx === i ? "block" : "none" }}
+          >
             <p>{item.a}</p>
           </div>
         </div>
@@ -296,6 +323,11 @@ function SEOContentBlock() {
             © {new Date().getFullYear()} HappyQR — Free QR Code Generator. All
             rights reserved.
           </p>
+          <div className="footer-legal-links" style={{ display: "flex", gap: "16px", marginTop: "8px", marginBottom: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+            <a href="/about" style={{ color: "var(--text-secondary)", fontSize: "12px", textDecoration: "none" }} className="hover-underline">About Us</a>
+            <a href="/privacy" style={{ color: "var(--text-secondary)", fontSize: "12px", textDecoration: "none" }} className="hover-underline">Privacy Policy</a>
+            <a href="/terms" style={{ color: "var(--text-secondary)", fontSize: "12px", textDecoration: "none" }} className="hover-underline">Terms of Service</a>
+          </div>
           <p className="footer-note">
             Built with ♥ for creators, marketers, and businesses. QR codes
             generated are static and never expire.
@@ -373,43 +405,76 @@ export default function Home() {
       <main className="main-content">
         <Hero activeTab={activeTab} setActiveTab={setActiveTab} totalGenerated={totalGenerated} />
 
-        {activeTab === "generate" && (
+        <div
+          id="panel-generate"
+          role="tabpanel"
+          aria-labelledby="tab-generate"
+          style={{ display: activeTab === "generate" ? "block" : "none" }}
+        >
           <QRGenerator
             onGenerate={(entry) => addToHistory(entry)}
             showToast={showToast}
             userEmail={userEmail}
             onLoginClick={() => setIsAuthOpen(true)}
           />
-        )}
+        </div>
+
         {activeTab === "bulk" && (
-          <BulkGenerator
-            onGenerate={(entries) => entries.forEach(addToHistory)}
-            showToast={showToast}
-            userEmail={userEmail}
-            onLoginClick={() => setIsAuthOpen(true)}
-          />
+          <div
+            id="panel-bulk"
+            role="tabpanel"
+            aria-labelledby="tab-bulk"
+          >
+            <BulkGenerator
+              onGenerate={(entries) => entries.forEach(addToHistory)}
+              showToast={showToast}
+              userEmail={userEmail}
+              onLoginClick={() => setIsAuthOpen(true)}
+            />
+          </div>
         )}
+
         {activeTab === "poster" && (
-          <PosterGenerator
-            showToast={showToast}
-            userEmail={userEmail}
-            onLoginClick={() => setIsAuthOpen(true)}
-          />
+          <div
+            id="panel-poster"
+            role="tabpanel"
+            aria-labelledby="tab-poster"
+          >
+            <PosterGenerator
+              showToast={showToast}
+              userEmail={userEmail}
+              onLoginClick={() => setIsAuthOpen(true)}
+            />
+          </div>
         )}
+
         {activeTab === "history" && (
-          <HistoryPanel
-            history={history}
-            onClear={clearHistory}
-            onRemove={removeFromHistory}
-            showToast={showToast}
-            setActiveTab={setActiveTab}
-          />
+          <div
+            id="panel-history"
+            role="tabpanel"
+            aria-labelledby="tab-history"
+          >
+            <HistoryPanel
+              history={history}
+              onClear={clearHistory}
+              onRemove={removeFromHistory}
+              showToast={showToast}
+              setActiveTab={setActiveTab}
+            />
+          </div>
         )}
+
         {activeTab === "admin" && (
-          <AdminPanel
-            showToast={showToast}
-            userEmail={userEmail}
-          />
+          <div
+            id="panel-admin"
+            role="tabpanel"
+            aria-labelledby="tab-admin"
+          >
+            <AdminPanel
+              showToast={showToast}
+              userEmail={userEmail}
+            />
+          </div>
         )}
 
         {/* SEO Content Block — features, how-to, FAQ, footer */}

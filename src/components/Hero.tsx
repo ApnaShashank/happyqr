@@ -88,11 +88,14 @@ export default function Hero({ activeTab, setActiveTab, totalGenerated }: HeroPr
       <h1 className="hero-title">{content.title}</h1>
       <p className="hero-subtitle">{content.subtitle}</p>
 
-      <div className="tab-switcher">
+      <div className="tab-switcher" role="tablist" aria-label="Generator Mode Switcher">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             id={`tab-${tab.id}`}
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`panel-${tab.id}`}
             className={`tab-btn ${activeTab === tab.id ? "active" : ""}`}
             onClick={() => setActiveTab(tab.id)}
           >

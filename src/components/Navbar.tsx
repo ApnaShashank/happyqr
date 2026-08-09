@@ -66,8 +66,17 @@ export default function Navbar({
       {/* Left side actions (logo + optional Admin button) */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="HappyQR Home"
           style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
           onClick={() => setActiveTab("generate")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setActiveTab("generate");
+            }
+          }}
         >
           <img
             src="/logo.png"
@@ -91,6 +100,9 @@ export default function Navbar({
       {/* Absolutely centered Website Name */}
       <div
         className="navbar-brand-centered"
+        role="button"
+        tabIndex={0}
+        aria-label="HappyQR Logo link"
         style={{
           position: "absolute",
           left: "50%",
@@ -98,6 +110,12 @@ export default function Navbar({
           cursor: "pointer",
         }}
         onClick={() => setActiveTab("generate")}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setActiveTab("generate");
+          }
+        }}
       >
         <span
           style={{
@@ -118,6 +136,7 @@ export default function Navbar({
           className="theme-toggle"
           onClick={toggleTheme}
           title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
           style={{ height: "30px", width: "30px" }}
         >
           {theme === "dark" ? (

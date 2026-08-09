@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimit } from "../rate-limit";
 
 const API_KEYS = [
   process.env.HF_API_KEY_1 || "",
@@ -18,6 +19,17 @@ function getNextKey() {
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
+    
+    // Limit to 10 generations per IP per 24 hours
+    const limitCheck = rateLimit(ip, 10, 24 * 60 * 60 * 1000);
+    if (!limitCheck.success) {
+      return NextResponse.json(
+        { error: "Too many AI background generation requests. Please try again tomorrow." },
+        { status: 429 }
+      );
+    }
+
     const { prompt } = await req.json();
 
     if (!prompt) {
