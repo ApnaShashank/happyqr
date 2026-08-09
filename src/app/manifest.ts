@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#8b5cf6",
     icons: [
       {
-        src: "/logo.png",
+        src: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
         sizes: "any",
         type: "image/png",
       },

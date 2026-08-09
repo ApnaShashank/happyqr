@@ -95,7 +95,7 @@ export const metadata: Metadata = {
       "Create stunning, custom QR codes with logo, colors, and shapes. Free online tool — no signup needed. Download in PNG or SVG. Bulk generate 100 QR codes instantly.",
     images: [
       {
-        url: "/logo.png",
+        url: "https://ik.imagekit.io/DEMOPROJECT/og-image.png",
         alt: "HappyQR — Free Custom QR Code Generator",
       },
     ],
@@ -107,18 +107,18 @@ export const metadata: Metadata = {
     title: "HappyQR — Free QR Code Generator with Logo & Custom Design",
     description:
       "Create stunning custom QR codes with logo, colors & shapes. Bulk generate 100 QR codes. Download PNG or SVG free.",
-    images: ["/logo.png"],
+    images: ["https://ik.imagekit.io/DEMOPROJECT/og-image.png"],
   },
   alternates: {
     canonical: "https://happyqr.vercel.app",
   },
   icons: {
     icon: [
-      { url: "/logo.png", type: "image/png" },
+      { url: "https://ik.imagekit.io/DEMOPROJECT/logo.png", type: "image/png" },
       { url: "/favicon.ico", sizes: "any" },
     ],
-    apple: "/logo.png",
-    shortcut: "/logo.png",
+    apple: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
+    shortcut: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
   },
   manifest: "/manifest.json",
   verification: {
@@ -178,7 +178,7 @@ const jsonLd = {
         "No Watermark",
         "No Signup Required",
       ],
-      screenshot: "https://happyqr.vercel.app/logo.png",
+      screenshot: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
       author: {
         "@type": "Organization",
         name: "HappyQR",
@@ -244,9 +244,9 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
         <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" />
-        <link rel="icon" href="/logo.png" type="image/png" />
-        <link rel="shortcut icon" href="/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
+        <link rel="icon" href="https://ik.imagekit.io/DEMOPROJECT/logo.png" type="image/png" />
+        <link rel="shortcut icon" href="https://ik.imagekit.io/DEMOPROJECT/logo.png" type="image/png" />
+        <link rel="apple-touch-icon" href="https://ik.imagekit.io/DEMOPROJECT/logo.png" />
         <meta name="theme-color" content="#7c3aed" />
         <meta name="color-scheme" content="dark light" />
         <script

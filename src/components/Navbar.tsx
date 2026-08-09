@@ -79,9 +79,11 @@ export default function Navbar({
           }}
         >
           <img
-            src="/logo.png"
+            src="https://ik.imagekit.io/DEMOPROJECT/logo.png"
             alt="HappyQR Logo"
-            style={{ height: "36px", width: "auto", objectFit: "contain" }}
+            width={36}
+            height={36}
+            style={{ objectFit: "contain" }}
           />
         </div>
         {isAdmin && (
