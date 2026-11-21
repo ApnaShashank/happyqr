@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/useToast";
 import { X } from "lucide-react";
+import { LogoMark } from "@/components/Navbar";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -130,6 +131,12 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModal
         <button className="modal-close" onClick={onClose} aria-label="Close modal">
           <X size={18} />
         </button>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "16px" }}>
+          <LogoMark size={28} />
+          <span style={{ fontSize: "19px", fontWeight: "800", letterSpacing: "-0.5px", color: "var(--text-primary)" }}>
+            Happy<span style={{ color: "var(--accent)" }}>QR</span>
+          </span>
+        </div>
         <h2 className="modal-title">{isLoginTab ? "Welcome Back" : "Create Account"}</h2>
         <p className="modal-desc">
           {isLoginTab ? "Sign in to access advanced template settings" : "Sign up for HappyQR"}

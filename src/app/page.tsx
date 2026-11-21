@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
-import Navbar from "@/components/Navbar";
+import Navbar, { LogoMark } from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import QRGenerator from "@/components/QRGenerator";
 import ToastContainer from "@/components/Toast";
@@ -34,6 +36,7 @@ const AuthModal = dynamic(() => import("@/components/AuthModal"), {
 });
 import { 
   Palette, 
+  User as UserIcon, 
   Image as ImageIcon, 
   Zap, 
   Download, 
@@ -54,17 +57,20 @@ const FEATURES = [
   {
     icon: <Palette size={28} />,
     title: "Custom Shapes & Colors",
-    desc: "Choose from 9 module shapes, 6 corner styles, solid colors or gradients. No other free tool matches this level of design control.",
+    desc: "Choose from 9 module shapes, 6 corner styles, solid colors or gradients. Complete design control.",
+    link: "/url-qr-code-generator",
   },
   {
     icon: <ImageIcon size={28} />,
     title: "Logo & Brand Embedding",
     desc: "Embed your company logo at the center with adjustable size, padding, and corner radius. Error correction ensures your QR stays scannable.",
+    link: "/qr-code-generator-with-logo",
   },
   {
     icon: <Zap size={28} />,
     title: "Bulk Generate 100 QR Codes",
     desc: "Paste or upload a list of URLs and generate up to 100 QR codes simultaneously. Download all in one click — perfect for campaigns and print runs.",
+    link: "/bulk-qr-code-generator",
   },
   {
     icon: <Download size={28} />,
@@ -73,8 +79,9 @@ const FEATURES = [
   },
   {
     icon: <Wifi size={28} />,
-    title: "WiFi, vCard & More Formats",
-    desc: "Generate QR codes for WiFi networks, contacts (vCard), email, phone numbers, PDF documents, and audio files hosted in the cloud.",
+    title: "WiFi QR Code Generator",
+    desc: "Generate QR codes for WiFi networks with WPA, WPA2, or WEP. Connect guests instantly without typing passwords.",
+    link: "/wifi-qr-code-generator",
   },
   {
     icon: <Tag size={28} />,
@@ -185,12 +192,11 @@ function SEOContentBlock() {
     <section className="seo-content-block" aria-label="About HappyQR">
       {/* ── Features Grid ───────────────────────────────────── */}
       <div className="seo-section">
-        <div className="seo-section-label" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <Sparkles size={11} /> Why HappyQR
+        <div className="hero-eyebrow" style={{ marginBottom: "16px" }}>
+          <Sparkles size={12} /> Why HappyQR
         </div>
         <h2 className="seo-heading">
-          The Most Powerful Free{" "}
-          <span className="highlight">QR Code Generator</span> Online
+          The Most Powerful Free <span className="highlight" style={{ color: "var(--accent)" }}>QR Code Generator</span> Online
         </h2>
         <p className="seo-subheading">
           Design professional QR codes with complete customization. Free to use,
@@ -200,11 +206,16 @@ function SEOContentBlock() {
         <div className="features-grid" role="list">
           {FEATURES.map((f, i) => (
             <article key={i} className="feature-card" role="listitem">
-              <div className="feature-icon" aria-hidden="true">
+              <div className="feature-icon-chip" aria-hidden="true">
                 {f.icon}
               </div>
               <h3 className="feature-title">{f.title}</h3>
               <p className="feature-desc">{f.desc}</p>
+              {f.link && (
+                <Link href={f.link} className="feature-action-link">
+                  Create now →
+                </Link>
+              )}
             </article>
           ))}
         </div>
@@ -212,12 +223,11 @@ function SEOContentBlock() {
 
       {/* ── How-To Steps ────────────────────────────────────── */}
       <div className="seo-section seo-section-alt">
-        <div className="seo-section-label" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <Sparkles size={11} /> Getting Started
+        <div className="hero-eyebrow" style={{ marginBottom: "16px" }}>
+          <Sparkles size={12} /> Getting Started
         </div>
         <h2 className="seo-heading">
-          Create a Custom QR Code in{" "}
-          <span className="highlight">3 Simple Steps</span>
+          Create a Custom QR Code in <span className="highlight" style={{ color: "var(--accent)" }}>3 Simple Steps</span>
         </h2>
         <p className="seo-subheading">
           No design experience required. Go from idea to a print-ready QR code
@@ -226,16 +236,10 @@ function SEOContentBlock() {
         <div className="steps-timeline" role="list">
           {HOW_TO_STEPS.map((s, i) => (
             <div key={i} className="step-card" role="listitem">
-              <div className="step-number" aria-label={`Step ${s.step}`}>
-                {s.step}
-              </div>
-              <div className="step-content">
-                <h3 className="step-title">{s.title}</h3>
-                <p className="step-desc">{s.desc}</p>
-              </div>
-              {i < HOW_TO_STEPS.length - 1 && (
-                <div className="step-connector" aria-hidden="true" />
-              )}
+              <div className="step-ghost-number" aria-hidden="true">{s.step}</div>
+              <span className="step-eyebrow">STEP {s.step}</span>
+              <h3 className="step-title">{s.title}</h3>
+              <p className="step-desc">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -243,12 +247,11 @@ function SEOContentBlock() {
 
       {/* ── FAQ ─────────────────────────────────────────────── */}
       <div className="seo-section">
-        <div className="seo-section-label" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-          <Sparkles size={11} /> FAQs
+        <div className="hero-eyebrow" style={{ marginBottom: "16px" }}>
+          <Sparkles size={12} /> FAQs
         </div>
         <h2 className="seo-heading">
-          Frequently Asked{" "}
-          <span className="highlight">Questions</span>
+          Frequently Asked <span className="highlight" style={{ color: "var(--accent)" }}>Questions</span>
         </h2>
         <p className="seo-subheading">
           Everything you need to know about generating, downloading and using
@@ -259,78 +262,75 @@ function SEOContentBlock() {
 
       {/* ── Footer ──────────────────────────────────────────── */}
       <footer className="site-footer" role="contentinfo">
+        <div className="footer-module-field" aria-hidden="true" />
         <div className="footer-grid">
           <div className="footer-brand">
-            <div className="footer-logo">
-              <QrCode className="footer-logo-icon" size={22} />
-              <span className="footer-logo-text">HappyQR</span>
+            <div className="footer-logo" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <LogoMark size={28} />
+              <span className="navbar-wordmark" style={{ fontSize: "20px" }}>
+                Happy<span className="navbar-wordmark-accent">QR</span>
+              </span>
             </div>
             <p className="footer-tagline">
-              Free, beautiful, and powerful QR code generation for individuals
-              and businesses worldwide. No watermarks. No expiration.
+              Free, high-resolution QR code generator with logo embedding and vector SVG downloads. No watermarks. Never expires.
             </p>
             <div className="footer-badges">
               <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <CheckCircle size={12} style={{ color: "var(--accent-green)" }} /> Free Forever
+                <CheckCircle size={12} style={{ color: "var(--success)" }} /> Free Forever
               </span>
               <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <Ban size={12} style={{ color: "var(--accent-red)" }} /> No Watermark
+                <Ban size={12} style={{ color: "var(--error)" }} /> No Watermark
               </span>
               <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <Zap size={12} style={{ color: "var(--accent-amber)" }} /> Instant Download
+                <Zap size={12} style={{ color: "var(--warning)" }} /> Instant Vector SVG
               </span>
             </div>
           </div>
           <div className="footer-links-group">
             <h4 className="footer-links-title">QR Code Types</h4>
             <ul className="footer-links">
-              <li>URL / Website QR Code</li>
-              <li>WiFi QR Code</li>
-              <li>vCard / Contact QR Code</li>
-              <li>Email QR Code</li>
-              <li>Phone Number QR Code</li>
-              <li>PDF QR Code</li>
-              <li>Audio File QR Code</li>
-              <li>Plain Text QR Code</li>
+              <li><Link href="/url-qr-code-generator">URL / Website QR Code</Link></li>
+              <li><Link href="/wifi-qr-code-generator">WiFi QR Code</Link></li>
+              <li><Link href="/vcard-qr-code-generator">vCard Contact QR Code</Link></li>
+              <li><Link href="/email-qr-code-generator">Email QR Code</Link></li>
+              <li><Link href="/phone-qr-code-generator">Phone Number QR Code</Link></li>
+              <li><Link href="/pdf-qr-code-generator">PDF Document QR Code</Link></li>
+              <li><Link href="/audio-qr-code-generator">Audio File QR Code</Link></li>
+              <li><Link href="/text-qr-code-generator">Plain Text QR Code</Link></li>
             </ul>
           </div>
           <div className="footer-links-group">
             <h4 className="footer-links-title">Design Features</h4>
             <ul className="footer-links">
-              <li>Custom Module Shapes</li>
-              <li>Corner & Eye Styles</li>
-              <li>Color Gradients</li>
-              <li>Logo & Image Embedding</li>
-              <li>QR Code Frames & Labels</li>
-              <li>Background Wallpapers</li>
-              <li>AI Poster QR Art</li>
-              <li>Bulk QR Generation</li>
+              <li><Link href="/bulk-qr-code-generator">Bulk QR Generation (100x)</Link></li>
+              <li><Link href="/qr-code-generator-with-logo">Logo &amp; Brand Embedding</Link></li>
+              <li><Link href="/url-qr-code-generator">Custom Module Shapes</Link></li>
+              <li><Link href="/url-qr-code-generator">Corner &amp; Eye Styles</Link></li>
+              <li><Link href="/url-qr-code-generator">Color Gradients</Link></li>
+              <li><Link href="/url-qr-code-generator">Frames &amp; Labels</Link></li>
             </ul>
           </div>
           <div className="footer-links-group">
             <h4 className="footer-links-title">Download Formats</h4>
             <ul className="footer-links">
-              <li>PNG — 256px (Web)</li>
-              <li>PNG — 512px (Standard)</li>
-              <li>PNG — 1024px (Print)</li>
-              <li>PNG — 2048px (HD Print)</li>
-              <li>SVG — Vector (Scalable)</li>
+              <li><Link href="/url-qr-code-generator">SVG — Scalable Vector</Link></li>
+              <li><Link href="/url-qr-code-generator">PNG — 2048px (HD Print)</Link></li>
+              <li><Link href="/url-qr-code-generator">PNG — 1024px (Standard)</Link></li>
+              <li><Link href="/url-qr-code-generator">PNG — 512px (Web)</Link></li>
             </ul>
           </div>
         </div>
         <div className="footer-bottom">
           <p className="footer-copy">
-            © {new Date().getFullYear()} HappyQR — Free QR Code Generator. All
-            rights reserved.
+            © {new Date().getFullYear()} HappyQR — Free QR Code Generator. All rights reserved.
           </p>
           <div className="footer-legal-links" style={{ display: "flex", gap: "16px", marginTop: "8px", marginBottom: "8px", justifyContent: "center", flexWrap: "wrap" }}>
-            <a href="/about" style={{ color: "var(--text-secondary)", fontSize: "12px", textDecoration: "none" }} className="hover-underline">About Us</a>
-            <a href="/privacy" style={{ color: "var(--text-secondary)", fontSize: "12px", textDecoration: "none" }} className="hover-underline">Privacy Policy</a>
-            <a href="/terms" style={{ color: "var(--text-secondary)", fontSize: "12px", textDecoration: "none" }} className="hover-underline">Terms of Service</a>
+            <Link href="/about" className="hover-underline">About Us</Link>
+            <Link href="/privacy" className="hover-underline">Privacy Policy</Link>
+            <Link href="/terms" className="hover-underline">Terms of Service</Link>
           </div>
-          <p className="footer-note">
-            Built with ♥ for creators, marketers, and businesses. QR codes
-            generated are static and never expire.
+          <p className="footer-note" style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
+            Built with precision for creators, marketers, and businesses. Static QR codes never expire.
           </p>
         </div>
       </footer>
@@ -338,7 +338,6 @@ function SEOContentBlock() {
   );
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("generate");
   const { history, addToHistory, clearHistory, removeFromHistory, totalGenerated } = useQRHistory();

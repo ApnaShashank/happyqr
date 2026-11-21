@@ -3,58 +3,133 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Us | HappyQR Free QR Code Generator",
-  description: "Learn about HappyQR, the free online custom QR code generator and QR maker. Discover how we create print-ready static QR codes with gradients, logos, and custom borders.",
+  title: "About Us | HappyQR — Free QR Code Generator & Maker",
+  description:
+    "Learn about HappyQR, the free online custom QR code generator. Discover how we create print-ready static QR codes with logos, custom borders, and SVG vector export.",
   alternates: {
     canonical: "https://happyqr.vercel.app/about",
   },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://happyqr.vercel.app/about",
+    siteName: "HappyQR",
+    title: "About Us | HappyQR — Free QR Code Generator & Maker",
+    description:
+      "Learn about HappyQR, the free online custom QR code generator with logos, custom borders, and SVG vector export.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+  },
+};
+
+const breadcrumbsJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://happyqr.vercel.app",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "About Us",
+      item: "https://happyqr.vercel.app/about",
+    },
+  ],
 };
 
 export default function AboutPage() {
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "40px 20px", color: "var(--text-primary)", fontFamily: "var(--font-sans)", lineHeight: "1.6" }}>
-      <header style={{ marginBottom: "40px", borderBottom: "1px solid var(--border-subtle)", paddingBottom: "20px" }}>
-        <Link href="/" style={{ color: "var(--accent-blue)", textDecoration: "none", fontSize: "14px", fontWeight: "600", display: "inline-flex", alignItems: "center", gap: "6px", marginBottom: "16px" }}>
-          ← Back to Generator
-        </Link>
-        <h1 style={{ fontSize: "32px", fontWeight: "800", letterSpacing: "-0.5px", margin: 0 }}>About HappyQR</h1>
-        <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginTop: "8px" }}>The free custom QR maker built for businesses, designers, and creators.</p>
-      </header>
-
-      <section style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
-        <div>
-          <h2 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "12px", color: "var(--accent-blue)" }}>Our Mission</h2>
-          <p>
-            HappyQR was designed with a simple mission: to build the most flexible, beautiful, and complete <strong>free QR code generator</strong> on the web. Many generators hide advanced features, high-resolution formats, or vector SVGs behind expensive subscription walls or force watermarks on your designs. We believe that generating clean, custom QR codes for your marketing, menus, or personal profiles should be completely free and accessible without a sign-up.
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+      />
+      <div style={{ maxWidth: "840px", margin: "0 auto", padding: "48px 20px", color: "var(--text-primary)", fontFamily: "var(--font-sans)", lineHeight: "1.7" }}>
+        <header style={{ marginBottom: "36px", borderBottom: "1px solid var(--border-default)", paddingBottom: "24px" }}>
+          <Link
+            href="/"
+            style={{
+              color: "var(--accent)",
+              textDecoration: "none",
+              fontSize: "14px",
+              fontWeight: "600",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              marginBottom: "20px",
+            }}
+          >
+            ← Back to Generator
+          </Link>
+          <div className="hero-eyebrow" style={{ marginBottom: "12px" }}>
+            <span>About HappyQR</span>
+          </div>
+          <h1 style={{ fontSize: "36px", fontWeight: "800", letterSpacing: "-0.03em", margin: 0 }}>
+            About HappyQR
+          </h1>
+          <p style={{ color: "var(--text-secondary)", fontSize: "16px", marginTop: "10px" }}>
+            The free custom QR maker built for businesses, designers, and creators worldwide.
           </p>
-        </div>
+        </header>
 
-        <div>
-          <h2 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "12px", color: "var(--accent-blue)" }}>Why Choose HappyQR?</h2>
-          <p style={{ marginBottom: "12px" }}>Unlike standard black-and-white QR code makers, HappyQR equips you with premium design tools at no cost:</p>
-          <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "10px" }}>
-            <li><strong>Premium Custom Design:</strong> Customize module shapes, select custom eye frame styles, add background colors, or implement beautiful color gradients.</li>
-            <li><strong>Brand Logo Integration:</strong> Center your company logo inside the QR code. The error correction levels are automatically optimized to maintain high scannability.</li>
-            <li><strong>AI Wallpapers & Poster Backdrops:</strong> Generate stunning custom backgrounds using AI prompt generation to make your QR code pop in print flyers or social posts.</li>
-            <li><strong>Bulk QR Generation:</strong> Generate up to 100 QR codes simultaneously from a list of links or text blocks, saving massive administration hours.</li>
-            <li><strong>High-Resolution Vector Downloads:</strong> Download print-ready HD PNGs (up to 2048px) and fully scalable vector SVGs that can be resized for banners, billboards, and menus.</li>
-          </ul>
-        </div>
+        <section style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              Our Mission
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
+              HappyQR was designed with a single commitment: to build the most flexible, reliable, and beautiful <strong>free QR code generator</strong> on the web. Many generators hide essential vector SVGs, high-resolution downloads, or logo embedding behind expensive subscriptions, or force ugly watermarks onto your codes. We believe generating clean, custom QR codes for marketing, menus, and personal profiles should be 100% free, private, and accessible without forced registration.
+            </p>
+          </div>
 
-        <div>
-          <h2 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "12px", color: "var(--accent-blue)" }}>Static QR Codes That Never Expire</h2>
-          <p>
-            All QR codes created with HappyQR are static. This means they encode your text, email, or URL data directly into the pixel matrix. Since there is no redirect server in between, your QR codes will remain scannable forever and have zero expiration constraints.
-          </p>
-        </div>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "16px", color: "var(--accent)" }}>
+              Why Choose HappyQR?
+            </h2>
+            <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "12px", color: "var(--text-secondary)", fontSize: "15px" }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Disciplined Visual Design:</strong> Customize module shapes, select custom eye frame styles, add background colors, or implement elegant color gradients.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Brand Logo Integration:</strong> Center your company logo inside the QR code. Error Correction Level H is applied automatically to maintain high scannability.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Bulk QR Generation:</strong> Generate up to 100 QR codes simultaneously from a list of links or text blocks, saving valuable production hours.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>High-Resolution Vector Downloads:</strong> Download print-ready HD PNGs (up to 2048px) and scalable vector SVGs that can be resized for banners, billboards, and menus.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>No Watermarks, Ever:</strong> Your designs remain 100% yours, clean and unbranded by third-party ads.
+              </li>
+            </ul>
+          </div>
 
-        <div>
-          <h2 style={{ fontSize: "22px", fontWeight: "700", marginBottom: "12px", color: "var(--accent-blue)" }}>Contact & Support</h2>
-          <p>
-            Have suggestions or feature requests? We’d love to hear from you. Get in touch with us at <span style={{ color: "var(--accent-blue)" }}>shashank8808108802@gmail.com</span>.
-          </p>
-        </div>
-      </section>
-    </div>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              Static QR Codes That Never Expire
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
+              All QR codes created with HappyQR are static. All destination data is encoded directly into the pixel matrix. Because there is no intermediary redirect server in between, your QR codes remain scannable forever with zero expiration constraints.
+            </p>
+          </div>
+
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              Contact & Support
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
+              Have suggestions or questions? We would love to hear from you. Get in touch with us at{" "}
+              <a href="mailto:shashank8808108802@gmail.com" style={{ color: "var(--accent)", fontWeight: 600 }}>
+                shashank8808108802@gmail.com
+              </a>.
+            </p>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

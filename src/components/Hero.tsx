@@ -13,22 +13,22 @@ const tabs = [
   {
     id: "generate" as ActiveTab,
     label: "QR Generator",
-    icon: <QrCode size={16} />,
+    icon: <QrCode size={15} />,
   },
   {
     id: "bulk" as ActiveTab,
     label: "Bulk Generate",
-    icon: <FileStack size={16} />,
+    icon: <FileStack size={15} />,
   },
   {
     id: "poster" as ActiveTab,
     label: "Poster Art",
-    icon: <Sparkles size={16} />,
+    icon: <Sparkles size={15} />,
   },
   {
     id: "history" as ActiveTab,
     label: "History",
-    icon: <History size={16} />,
+    icon: <History size={15} />,
   },
 ];
 
@@ -40,7 +40,7 @@ const HEADER_CONTENT: Record<ActiveTab, { title: React.ReactNode; subtitle: stri
         <br />That Actually Work
       </>
     ),
-    subtitle: "Create customizable, high-quality QR codes with logo uploads, custom modules, text labels and corner designs.",
+    subtitle: "Create customizable, high-resolution QR codes with logos, custom modules, frames and SVG vector export.",
   },
   bulk: {
     title: (
@@ -58,7 +58,7 @@ const HEADER_CONTENT: Record<ActiveTab, { title: React.ReactNode; subtitle: stri
         <br />In Premium Templates
       </>
     ),
-    subtitle: "Turn URLs into scannable art posters using AI models and premium split-layout layouts. Max 2 per day.",
+    subtitle: "Turn URLs into scannable art posters using AI models and premium split-layout designs.",
   },
   history: {
     title: (
@@ -76,7 +76,7 @@ const HEADER_CONTENT: Record<ActiveTab, { title: React.ReactNode; subtitle: stri
         <br />System Administration
       </>
     ),
-    subtitle: "Inspect real-time system metrics, modify anonymous/daily generation limits, and audit logs.",
+    subtitle: "Inspect real-time system metrics, modify generation limits, and audit activity logs.",
   },
 };
 
@@ -84,10 +84,21 @@ export default function Hero({ activeTab, setActiveTab, totalGenerated }: HeroPr
   const content = HEADER_CONTENT[activeTab] || HEADER_CONTENT.generate;
 
   return (
-    <div className="hero">
+    <section className="hero">
+      {/* Module-field graphic device behind the headline + soft radial violet glow */}
+      <div className="hero-module-field" aria-hidden="true" />
+      <div className="hero-glow" aria-hidden="true" />
+
+      {/* Eyebrow chip */}
+      <div className="hero-eyebrow">
+        <span>Free · No watermark · No signup</span>
+      </div>
+
+      {/* Main Headline */}
       <h1 className="hero-title">{content.title}</h1>
       <p className="hero-subtitle">{content.subtitle}</p>
 
+      {/* Mode Tabs switcher */}
       <div className="tab-switcher" role="tablist" aria-label="Generator Mode Switcher">
         {tabs.map((tab) => (
           <button
@@ -100,7 +111,7 @@ export default function Hero({ activeTab, setActiveTab, totalGenerated }: HeroPr
             onClick={() => setActiveTab(tab.id)}
           >
             {tab.icon}
-            {tab.label}
+            <span>{tab.label}</span>
           </button>
         ))}
       </div>
@@ -113,11 +124,11 @@ export default function Hero({ activeTab, setActiveTab, totalGenerated }: HeroPr
           </div>
           <div className="stat-item">
             <span className="stat-value">Cloud Live</span>
-            <span className="stat-label">Audio & PDF Hosting</span>
+            <span className="stat-label">Audio &amp; PDF Hosting</span>
           </div>
           <div className="stat-item">
             <span className="stat-value">Print Ready</span>
-            <span className="stat-label">SVG Vector & 300 DPI</span>
+            <span className="stat-label">SVG Vector &amp; 300 DPI</span>
           </div>
           <div className="stat-item">
             <span className="stat-value">Level H</span>
@@ -125,6 +136,6 @@ export default function Hero({ activeTab, setActiveTab, totalGenerated }: HeroPr
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -3,63 +3,120 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | HappyQR",
-  description: "Read the Terms of Service for using HappyQR's free custom QR code generator, bulk generation tools, and AI templates.",
+  title: "Terms of Service | HappyQR — Free QR Code Generator",
+  description:
+    "Read the Terms of Service for using HappyQR's free custom QR code generator, bulk generation tools, and vector export.",
   alternates: {
     canonical: "https://happyqr.vercel.app/terms",
   },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://happyqr.vercel.app/terms",
+    siteName: "HappyQR",
+    title: "Terms of Service | HappyQR — Free QR Code Generator",
+    description: "Read the Terms of Service for using HappyQR's free custom QR code generator.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+  },
+};
+
+const breadcrumbsJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://happyqr.vercel.app",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Terms of Service",
+      item: "https://happyqr.vercel.app/terms",
+    },
+  ],
 };
 
 export default function TermsPage() {
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "40px 20px", color: "var(--text-primary)", fontFamily: "var(--font-sans)", lineHeight: "1.6" }}>
-      <header style={{ marginBottom: "40px", borderBottom: "1px solid var(--border-subtle)", paddingBottom: "20px" }}>
-        <Link href="/" style={{ color: "var(--accent-blue)", textDecoration: "none", fontSize: "14px", fontWeight: "600", display: "inline-flex", alignItems: "center", gap: "6px", marginBottom: "16px" }}>
-          ← Back to Generator
-        </Link>
-        <h1 style={{ fontSize: "32px", fontWeight: "800", letterSpacing: "-0.5px", margin: 0 }}>Terms of Service</h1>
-        <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginTop: "8px" }}>Last Updated: August 9, 2026</p>
-      </header>
-
-      <section style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-        <div>
-          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px" }}>1. Acceptance of Terms</h2>
-          <p>
-            By accessing and using HappyQR (<a href="https://happyqr.vercel.app" style={{ color: "var(--accent-blue)" }}>https://happyqr.vercel.app</a>), you agree to be bound by these Terms of Service. If you do not agree, please discontinue using the service.
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
+      />
+      <div style={{ maxWidth: "840px", margin: "0 auto", padding: "48px 20px", color: "var(--text-primary)", fontFamily: "var(--font-sans)", lineHeight: "1.7" }}>
+        <header style={{ marginBottom: "36px", borderBottom: "1px solid var(--border-default)", paddingBottom: "24px" }}>
+          <Link
+            href="/"
+            style={{
+              color: "var(--accent)",
+              textDecoration: "none",
+              fontSize: "14px",
+              fontWeight: "600",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              marginBottom: "20px",
+            }}
+          >
+            ← Back to Generator
+          </Link>
+          <div className="hero-eyebrow" style={{ marginBottom: "12px" }}>
+            <span>Terms &amp; Policies</span>
+          </div>
+          <h1 style={{ fontSize: "36px", fontWeight: "800", letterSpacing: "-0.03em", margin: 0 }}>
+            Terms of Service
+          </h1>
+          <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginTop: "10px" }}>
+            Last Updated: November 2026
           </p>
-        </div>
+        </header>
 
-        <div>
-          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px" }}>2. Use of the Service</h2>
-          <p style={{ marginBottom: "12px" }}>You are granted a free, non-exclusive license to generate static QR codes for personal and commercial usage. You agree to use the generator responsibly:</p>
-          <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
-            <li>You may not use the platform to generate QR codes containing malicious URLs, phishing links, or illegal content.</li>
-            <li>You may not run scripts or automated tools (scrapers, bulk bots) to abuse our AI background generation or image upload APIs.</li>
-            <li>We implement strict rate limits to guarantee quality of service. Circumventing rate-limiting checks constitutes a violation of these terms.</li>
-          </ul>
-        </div>
+        <section style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              1. Acceptance of Terms
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
+              By accessing and using HappyQR (<a href="https://happyqr.vercel.app" style={{ color: "var(--accent)", fontWeight: 600 }}>https://happyqr.vercel.app</a>), you agree to be bound by these Terms of Service. If you do not agree, please discontinue using the service.
+            </p>
+          </div>
 
-        <div>
-          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px" }}>3. Intellectual Property</h2>
-          <p>
-            The generated QR codes, templates, layouts, and SVG vector outlines created by you are entirely your property. HappyQR claims no rights or ownership over codes you generate. All site source codes, styling assets, and branding logos are copyrighted properties of HappyQR.
-          </p>
-        </div>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              2. Use of the Service &amp; License
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px", marginBottom: "12px" }}>
+              You are granted a worldwide, royalty-free license to generate static QR codes for personal and commercial usage. You agree to use the service responsibly:
+            </p>
+            <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "10px", color: "var(--text-secondary)", fontSize: "15px" }}>
+              <li>You may not use HappyQR to generate codes pointing to malicious URLs, phishing pages, or illegal content.</li>
+              <li>You may not run automated bots or abusive scripts targeting our backend API endpoints.</li>
+              <li>Static QR codes generated by you remain your property; HappyQR claims no ownership over your encoded data.</li>
+            </ul>
+          </div>
 
-        <div>
-          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px" }}>4. Disclaimers & Limitation of Liability</h2>
-          <p>
-            HappyQR is provided &quot;as is&quot; and &quot;as available&quot;. We do not guarantee uninterrupted availability of API endpoints, nor do we assume responsibility for scannability defects caused by user-input configurations or low-contrast custom colors.
-          </p>
-        </div>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              3. Intellectual Property
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
+              The HappyQR website, branding logos, design system tokens, and software codebase are protected by copyright and intellectual property laws. You retain full commercial rights over the QR images you download.
+            </p>
+          </div>
 
-        <div>
-          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px" }}>5. Term Modifications</h2>
-          <p>
-            We reserve the right to modify these Terms of Service at any time. Your continued use of the website after updates constitutes acceptance of the modified terms.
-          </p>
-        </div>
-      </section>
-    </div>
+          <div className="card" style={{ padding: "28px" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "12px", color: "var(--accent)" }}>
+              4. Disclaimer of Warranties
+            </h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
+              HappyQR is provided on an &quot;as is&quot; and &quot;as available&quot; basis. Always verify QR scannability before commencing commercial print production runs.
+            </p>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

@@ -23,7 +23,8 @@ import {
   Frame,
   Copy,
   Download,
-  Share2
+  Share2,
+  Sparkles
 } from "lucide-react";
 
 
@@ -55,6 +56,8 @@ interface QRGeneratorProps {
   showToast: (message: string, type?: Toast["type"]) => void;
   userEmail: string | null;
   onLoginClick: () => void;
+  initialContentType?: "url" | "text" | "email" | "phone" | "wifi" | "vcard" | "pdf" | "audio";
+  initialOpenSection?: "content" | "shapes" | "colors" | "logo" | "frame" | null;
 }
 
 interface CustomQRStyle {
@@ -270,7 +273,14 @@ function CustomDropdown({ label, value, options, onChange, direction = "down", a
   );
 }
 
-export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginClick }: QRGeneratorProps) {
+export default function QRGenerator({
+  onGenerate,
+  showToast,
+  userEmail,
+  onLoginClick,
+  initialContentType,
+  initialOpenSection,
+}: QRGeneratorProps) {
   // Main encoded text state
   const [text, setText] = useState("https://happyqr.vercel.app");
   const [settings, setSettings] = useState<QRSettings>(defaultSettings);
@@ -283,7 +293,9 @@ export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginC
   const [bgImagePreview, setBgImagePreview] = useState<string | null>(null);
 
   // Content formats inputs states
-  const [contentType, setContentType] = useState<"url" | "text" | "email" | "phone" | "wifi" | "vcard" | "pdf" | "audio">("url");
+  const [contentType, setContentType] = useState<"url" | "text" | "email" | "phone" | "wifi" | "vcard" | "pdf" | "audio">(
+    initialContentType || "url"
+  );
 
   // Logo backing shape
   const [logoShape, setLogoShape] = useState<"square" | "rounded" | "circle">("square");
@@ -319,7 +331,9 @@ export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginC
   const [isUploading, setIsUploading] = useState(false);
 
   // Accordion state
-  const [openSection, setOpenSection] = useState<"content" | "shapes" | "colors" | "logo" | "frame" | null>("content");
+  const [openSection, setOpenSection] = useState<"content" | "shapes" | "colors" | "logo" | "frame" | null>(
+    initialOpenSection !== undefined ? initialOpenSection : "content"
+  );
 
   // Mobile floating preview state
   const [isMobileView, setIsMobileView] = useState(false);
@@ -2296,9 +2310,8 @@ export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginC
   };
 
   const colorPresets = [
-    "#000000", "#ffffff", "#7c3aed", "#2563eb", "#0891b2",
-    "#059669", "#d97706", "#dc2626", "#db2777", "#a855f7",
-    "#1e293b", "#374151"
+    "#000000", "#16161F", "#2E2E3D", "#4B5563", "#9CA3AF", "#FFFFFF",
+    "#4C1D95", "#5B21B6", "#6D28D9", "#7C3AED", "#8B5CF6", "#A78BFA"
   ];
 
 
@@ -3420,269 +3433,41 @@ export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginC
 
   return (
     <>
-      {/* ── Mobile Floating QR Preview ── */}
+      {/*/* ── Mobile Sticky Download Bar (while editing controls) ── */}
       {isMobileView && (
-        <div className={`qr-float-preview ${mobilePreviewOpen ? "qr-float-preview--open" : ""}`}>
-          {/* Always hidden canvas for generating — stays in DOM */}
-          <canvas
-            ref={canvasRef}
-            style={{ display: "none" }}
-            aria-hidden="true"
-          />
-
-          {/* Collapsed: small floating button */}
-          {!mobilePreviewOpen && (
-            <button
-              className="qr-float-thumb"
-              onClick={() => setMobilePreviewOpen(true)}
-              title="View QR Preview"
-              aria-label="Open QR Preview"
-            >
-              {qrDataUrl ? (
-                <img src={qrDataUrl} alt="QR Preview" className="qr-float-img" />
-              ) : (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6">
-                  <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
-                  <rect x="3" y="14" width="7" height="7" rx="1"/>
-                  <rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/>
-                  <rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/>
-                </svg>
-              )}
-              {isGenerating && <div className="qr-float-spinner" />}
-            </button>
-          )}
-
-          {/* Expanded: full preview panel */}
-          {mobilePreviewOpen && (
-            <div 
-              className={`qr-float-panel ${isDragging ? "is-dragging" : ""}`} 
-              style={{ width: `${previewWidth}px` }}
-            >
-              {/* Resize handle in the top-left corner */}
-              <div 
-                className="qr-float-resize-handle" 
-                onMouseDown={handleResizeStart} 
-                onTouchStart={handleResizeStart}
-                title="Drag to resize"
-              />
-
-              <div className="qr-float-panel-header">
-                <span className="qr-float-panel-title" style={{ paddingLeft: "14px" }}>QR Preview</span>
-                <div className="qr-float-size-control">
-                  <button
-                    type="button"
-                    className={`size-btn ${previewWidth === 170 ? "active" : ""}`}
-                    onClick={() => { setPreviewScale("sm"); setPreviewWidth(170); }}
-                    title="Small Size"
-                  >
-                    S
-                  </button>
-                  <button
-                    type="button"
-                    className={`size-btn ${previewWidth === 220 ? "active" : ""}`}
-                    onClick={() => { setPreviewScale("md"); setPreviewWidth(220); }}
-                    title="Medium Size"
-                  >
-                    M
-                  </button>
-                  <button
-                    type="button"
-                    className={`size-btn ${previewWidth === 270 ? "active" : ""}`}
-                    onClick={() => { setPreviewScale("lg"); setPreviewWidth(270); }}
-                    title="Large Size"
-                  >
-                    L
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className="qr-float-close"
-                  onClick={() => setMobilePreviewOpen(false)}
-                  title="Minimize Preview"
-                  aria-label="Minimize preview"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
+        <aside className="mobile-sticky-preview-bar" aria-label="Quick download bar">
+          <button
+            type="button"
+            className="mobile-sticky-thumb"
+            onClick={() => {
+              const el = document.getElementById("qr-preview-panel");
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }}
+            title="Scroll down to full preview"
+            aria-label="Scroll down to full preview"
+          >
+            {qrDataUrl ? (
+              <img src={qrDataUrl} alt="QR Thumbnail" width={38} height={38} style={{ objectFit: "contain", borderRadius: "6px" }} />
+            ) : (
+              <div style={{ width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div className="spinner" style={{ width: 18, height: 18 }} />
               </div>
-              <div style={{ padding: "12px" }}>
-                <div className={`qr-canvas-wrapper ${customStyle.isTransparent ? "checkerboard-bg" : ""}`} style={{ minHeight: "auto", aspectRatio: "1/1", width: "100%", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-                  {isGenerating && (
-                    <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)" }}>
-                      <div className="spinner" />
-                    </div>
-                  )}
-                  {qrDataUrl ? (
-                    <img src={qrDataUrl} alt="QR Code" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: "var(--radius-sm)" }} />
-                  ) : (
-                    <div className="qr-empty-state">
-                      <span className="qr-empty-text">Type to generate QR</span>
-                    </div>
-                  )}
-                </div>
-                <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: "8px", position: "relative", width: "100%" }}>
-                  {/* First row: Copy Button and PNG Button with quality dropdown */}
-                  <div style={{ display: "flex", flexDirection: "row", gap: "8px", position: "relative", width: "100%" }}>
-                    
-                    {/* Copy Button */}
-                    <button
-                      id="btn-qr-copy-mobile"
-                      className="btn btn-secondary"
-                      style={{
-                        flex: 1,
-                        padding: "6px 8px",
-                        fontSize: "12px",
-                        height: "32px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "4px"
-                      }}
-                      disabled={!qrDataUrl}
-                      onClick={handleCopyPNG}
-                    >
-                      <Copy size={13} />
-                      <span>Copy</span>
-                    </button>
-
-                    {/* PNG split dropdown button */}
-                    <div style={{ display: "flex", flex: 1, position: "relative" }}>
-                      <button 
-                        id="btn-qr-dl-png-mobile"
-                        className="btn btn-primary" 
-                        style={{ 
-                          flex: 1, 
-                          padding: "6px 8px", 
-                          fontSize: "12px", 
-                          height: "32px", 
-                          borderTopRightRadius: 0, 
-                          borderBottomRightRadius: 0,
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis"
-                        }} 
-                        disabled={!qrDataUrl} 
-                        onClick={handleDownloadPNG}
-                      >
-                        PNG
-                      </button>
-                      <button
-                        id="btn-qr-dl-toggle-mobile"
-                        type="button"
-                        className="btn btn-primary"
-                        style={{
-                          padding: "0 8px",
-                          height: "32px",
-                          borderTopLeftRadius: 0,
-                          borderBottomLeftRadius: 0,
-                          borderLeft: "1px solid rgba(255, 255, 255, 0.2)",
-                          flexShrink: 0
-                        }}
-                        disabled={!qrDataUrl}
-                        onClick={() => setIsMobileQualityOpen(!isMobileQualityOpen)}
-                      >
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                      </button>
-                      {isMobileQualityOpen && (
-                        <div
-                          className="custom-dropdown-menu"
-                          style={{
-                            position: "absolute",
-                            bottom: "calc(100% + 6px)",
-                            top: "auto",
-                            right: 0,
-                            zIndex: 1000,
-                            width: "160px",
-                            background: "var(--bg-card)",
-                            border: "1px solid var(--border-default)",
-                            borderRadius: "var(--radius-md)",
-                            padding: "4px",
-                            boxShadow: "var(--shadow-lg)",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "2px",
-                          }}
-                        >
-                          <div style={{ fontSize: "9px", fontWeight: 700, color: "var(--text-tertiary)", padding: "4px 8px", textTransform: "uppercase" }}>PNG Quality</div>
-                          {PNG_SIZES.map((size) => (
-                            <button
-                              key={size}
-                              type="button"
-                              className={`custom-dropdown-item ${customStyle.downloadSize === size ? "selected" : ""}`}
-                              style={{
-                                padding: "6px 8px",
-                                fontSize: "11px",
-                                textAlign: "left",
-                                width: "100%",
-                                background: customStyle.downloadSize === size ? "var(--bg-elevated)" : "transparent",
-                                color: "var(--text-primary)",
-                                border: "none",
-                                borderRadius: "var(--radius-sm)",
-                                cursor: "pointer",
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center"
-                              }}
-                              onClick={() => handleQualitySelect(size, true)}
-                            >
-                              <span>{size} x {size} px</span>
-                              {size === 2048 && <span style={{ fontSize: "8px", background: "var(--accent-blue-muted)", color: "var(--accent-blue)", padding: "1px 4px", borderRadius: "3px" }}>Pro</span>}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Second row: SVG Download Button and Share Button */}
-                  <div style={{ display: "flex", flexDirection: "row", gap: "8px", width: "100%" }}>
-                    <button
-                      id="btn-qr-dl-svg-mobile"
-                      className="btn btn-secondary"
-                      style={{
-                        flex: 1,
-                        padding: "6px 8px",
-                        fontSize: "12px",
-                        height: "32px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "4px"
-                      }}
-                      disabled={!text.trim()}
-                      onClick={handleDownloadSVG}
-                    >
-                      <Download size={13} />
-                      <span>SVG</span>
-                    </button>
-                    <button
-                      id="btn-qr-share-mobile"
-                      className="btn btn-secondary"
-                      style={{
-                        flex: 1,
-                        padding: "6px 8px",
-                        fontSize: "12px",
-                        height: "32px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "4px"
-                      }}
-                      disabled={!qrDataUrl}
-                      onClick={handleShareQR}
-                    >
-                      <Share2 size={13} />
-                      <span>Share</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </button>
+          <div className="mobile-sticky-info">
+            <span className="mobile-sticky-title">Ready to Export</span>
+            <span className="mobile-sticky-sub">{contentType.toUpperCase()} · {customStyle.downloadSize}px</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm mobile-sticky-dl-btn"
+            disabled={!qrDataUrl}
+            onClick={handleDownloadPNG}
+          >
+            <Download size={14} />
+            <span>Download</span>
+          </button>
+        </aside>
       )}
 
       {/* ── Main Generator Grid ── */}
@@ -4847,35 +4632,42 @@ export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginC
       </div>
 
       {/* Right side canvas display panel */}
-      {!isMobileView && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="card">
-            <div className="card-header">
-              <div>
-                <div className="card-title">Premium Styled QR Studio</div>
-                <div className="card-subtitle">Aspect ratio 1:1 preview canvas</div>
-              </div>
+      <div id="qr-preview-panel" className="preview-sticky-wrapper" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <div className="card-title">Live QR Preview</div>
+              <div className="card-subtitle">Aspect ratio 1:1 preview canvas</div>
             </div>
-            <div className="card-body">
-              <div className="qr-preview-container">
-                {/* Preview Wrapper Container */}
-                <div className={`qr-canvas-wrapper ${customStyle.isTransparent ? "checkerboard-bg" : ""}`}>
-                  {isGenerating && (
-                    <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}>
-                      <div className="spinner" />
-                    </div>
-                  )}
+          </div>
+          <div className="card-body">
+            <div className="qr-preview-container">
+              {/* Preview Wrapper Container with Module-Field Backdrop */}
+              <div className={`qr-canvas-wrapper ${customStyle.isTransparent ? "checkerboard-bg" : ""}`}>
+                <div className="qr-preview-module-backdrop" aria-hidden="true" />
+                {isGenerating && (
+                  <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10 }}>
+                    <div className="spinner" />
+                  </div>
+                )}
+                {/* White quiet-zone card with soft shadow */}
+                <div className="qr-quiet-zone-card">
                   <canvas
                     ref={canvasRef}
                     style={{
                       display: qrDataUrl ? "block" : "none",
-                      borderRadius: "var(--radius-sm)",
                       maxWidth: "100%",
                       maxHeight: "100%",
                       objectFit: "contain",
                     }}
                   />
+                  {!qrDataUrl && !isGenerating && (
+                    <div className="qr-empty-state">
+                      <span className="qr-empty-text">Type to generate QR</span>
+                    </div>
+                  )}
                 </div>
+              </div>
 
                 {/* Action buttons */}
                 <div className="qr-actions">
@@ -5030,12 +4822,22 @@ export default function QRGenerator({ onGenerate, showToast, userEmail, onLoginC
                     </button>
                   </div>
                 )}
+
+                {/* Pro Tips Card */}
+                <div className="pro-tips-card">
+                  <div className="pro-tips-header">
+                    <Sparkles size={14} className="pro-tips-icon" />
+                    <span className="pro-tips-title">Pro Tip</span>
+                  </div>
+                  <p className="pro-tips-body">
+                    QR codes scan fastest when printed on a clean white quiet zone with high contrast. Use SVG vector export for sharp physical printing at any scale.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      )}
-    </div>
+      </div>
     </>
   );
 }

@@ -1,68 +1,41 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B12" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F7FA" },
+  ],
 };
 
 export const metadata: Metadata = {
   title: {
-    default: "HappyQR — Free QR Code Generator with Logo, Custom Design & SVG",
-    template: "%s | HappyQR — QR Code Generator",
+    default: "Free QR Code Generator with Logo — No Watermark | HappyQR",
+    template: "%s | HappyQR",
   },
   description:
-    "HappyQR is a free online QR code generator. Create custom QR codes with logo, colors, shapes, WiFi, vCard, PDF & audio. Download PNG (up to 2048px) or vector SVG. Bulk generate 100 QR codes at once. No signup required.",
+    "Generate high-resolution custom QR codes with logo, custom shapes, and colors. Free online QR maker with SVG vector export and bulk generator. No watermark.",
   keywords: [
     "qr code generator",
     "free qr code generator",
+    "qr code generator with logo",
     "custom qr code",
-    "qr code with logo",
-    "qr code maker",
-    "create qr code",
-    "qr code design",
-    "qr code online",
+    "wifi qr code generator",
+    "vcard qr code generator",
     "bulk qr code generator",
     "qr code svg",
     "qr code png",
-    "wifi qr code",
-    "vcard qr code",
-    "qr code for url",
-    "qr code for website",
-    "qr code art",
-    "qr code color",
-    "qr code frame",
-    "qr code download",
-    "qr generator free",
-    "dynamic qr code",
-    "qr code creator",
-    "scan qr code",
+    "qr code maker free",
     "qr code no watermark",
-    "best qr code generator",
     "happyqr",
-    "qr code for business",
-    "qr code for restaurant menu",
-    "qr code for marketing",
-    "printable qr code",
   ],
   authors: [{ name: "HappyQR" }],
   creator: "HappyQR",
@@ -90,13 +63,15 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://happyqr.vercel.app",
     siteName: "HappyQR",
-    title: "HappyQR — Free QR Code Generator with Logo & Custom Design",
+    title: "Free QR Code Generator with Logo — No Watermark | HappyQR",
     description:
-      "Create stunning, custom QR codes with logo, colors, and shapes. Free online tool — no signup needed. Download in PNG or SVG. Bulk generate 100 QR codes instantly.",
+      "Generate high-resolution custom QR codes with logo, custom shapes, and colors. Free online QR maker with SVG vector export and bulk generator. No watermark.",
     images: [
       {
-        url: "https://ik.imagekit.io/DEMOPROJECT/og-image.png",
-        alt: "HappyQR — Free Custom QR Code Generator",
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "HappyQR — Free QR Code Generator with Logo & Custom Design",
       },
     ],
   },
@@ -104,21 +79,25 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@happyqr",
     creator: "@happyqr",
-    title: "HappyQR — Free QR Code Generator with Logo & Custom Design",
+    title: "Free QR Code Generator with Logo — No Watermark | HappyQR",
     description:
-      "Create stunning custom QR codes with logo, colors & shapes. Bulk generate 100 QR codes. Download PNG or SVG free.",
-    images: ["https://ik.imagekit.io/DEMOPROJECT/og-image.png"],
+      "Generate high-resolution custom QR codes with logo, custom shapes, and colors. Free online QR maker with SVG vector export and bulk generator. No watermark.",
+    images: ["/og-image.png"],
   },
   alternates: {
     canonical: "https://happyqr.vercel.app",
   },
   icons: {
     icon: [
-      { url: "https://ik.imagekit.io/DEMOPROJECT/logo.png", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo-mark.svg", type: "image/svg+xml" },
     ],
-    apple: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
-    shortcut: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
   },
   manifest: "/manifest.json",
   verification: {
@@ -146,17 +125,18 @@ const jsonLd = {
       },
     },
     {
-      "@type": "SoftwareApplication",
+      "@type": "WebApplication",
       "@id": "https://happyqr.vercel.app/#app",
       name: "HappyQR",
       url: "https://happyqr.vercel.app",
       applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Web Browser",
+      operatingSystem: "All",
+      browserRequirements: "Requires JavaScript. Requires HTML5.",
       offers: {
         "@type": "Offer",
         price: "0",
         priceCurrency: "USD",
-        description: "Free to use with premium features available",
+        description: "Free online QR code generation with no watermarks.",
       },
       aggregateRating: {
         "@type": "AggregateRating",
@@ -166,19 +146,18 @@ const jsonLd = {
         worstRating: "1",
       },
       featureList: [
-        "Custom QR Code Design",
-        "Logo Embedding",
-        "Bulk QR Code Generation",
-        "SVG and PNG Export",
-        "WiFi QR Codes",
-        "vCard QR Codes",
-        "PDF and Audio Hosting",
-        "QR Code Frames",
-        "Color Gradients",
-        "No Watermark",
-        "No Signup Required",
+        "Free QR Code Generator with Logo",
+        "Custom Module Shapes and Corner Styles",
+        "Color Gradients and Solid Palettes",
+        "WiFi, vCard, Email, Phone, and URL QR Codes",
+        "PDF and Audio File Hosting Integration",
+        "Bulk Generate 100 QR Codes",
+        "High-Resolution PNG and Scalable SVG Vector Export",
+        "Print-Ready 300 DPI Export",
+        "100% Watermark-Free QR Codes",
+        "Permanent Static QR Codes That Never Expire",
       ],
-      screenshot: "https://ik.imagekit.io/DEMOPROJECT/logo.png",
+      screenshot: "https://happyqr.vercel.app/og-image.png",
       author: {
         "@type": "Organization",
         name: "HappyQR",
@@ -194,31 +173,39 @@ const jsonLd = {
           name: "Is HappyQR completely free to use?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes! HappyQR is free to use with generous daily limits. You can generate custom QR codes with logo, colors, and shapes without any signup. Create a free account for extended limits or upgrade to Pro for unlimited generation.",
+            text: "Yes! HappyQR is free with generous daily limits — no credit card or signup required. Create a free account for extended daily limits or go Pro for unlimited QR generation and premium features.",
           },
         },
         {
           "@type": "Question",
-          name: "Do QR codes generated with HappyQR expire?",
+          name: "Do the QR codes ever expire?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "QR codes generated by HappyQR are static — they encode data directly into the pattern and never expire. They will work as long as a QR scanner is used to read them.",
+            text: "Never. QR codes generated by HappyQR are static — all data is encoded directly into the image pattern. They work forever, as long as a QR scanner can read the image. No server dependency.",
           },
         },
         {
           "@type": "Question",
-          name: "Can I add a logo or image to my QR code?",
+          name: "Can I add my logo to a QR code?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes! HappyQR lets you embed any custom logo or branding image at the center of your QR code with adjustable size, padding, and corner radius. The Error Correction Level is automatically set to High (H) to ensure the QR code remains scannable.",
+            text: "Absolutely. In Section 4 (Logo & Background), upload any PNG or JPG logo. Adjust the size, padding, background color, and corner radius. HappyQR automatically uses Error Correction Level H (30% damage recovery) to keep the QR scannable.",
           },
         },
         {
           "@type": "Question",
-          name: "What formats can I download my QR code in?",
+          name: "What is the difference between PNG and SVG download?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "You can download your QR code as a high-resolution PNG (up to 2048×2048px) or as a scalable vector SVG that is perfect for professional printing. Both formats are free.",
+            text: "PNG is a raster image — best for web, social media, and digital sharing. Select up to 2048×2048px for high print quality. SVG is a vector format that scales to any size without losing quality — ideal for professional print materials like banners and merchandise.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How do I generate a WiFi QR code?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Click the 'WiFi' tab in Section 1 (Content & Formats), enter your network name (SSID), password, and security type (WPA2 / WPA3). The QR code will let anyone connect to your WiFi instantly by scanning — no typing needed.",
           },
         },
         {
@@ -226,7 +213,15 @@ const jsonLd = {
           name: "Can I generate QR codes in bulk?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes! Use the Bulk Generate feature to upload a list of URLs or data and generate up to 100 QR codes simultaneously. All files can be downloaded at once in a zip archive.",
+            text: "Yes! Switch to the 'Bulk Generate' tab. Enter or paste a list of URLs (one per line), select the design style, and click Generate. Up to 100 QR codes are created simultaneously. All codes can be downloaded at once.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Do I need to create an account?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No account is needed to generate QR codes. Anonymous users can generate up to 5 QR codes per day. Creating a free account raises your daily limit significantly. Pro users get unlimited generation and access to all premium features.",
           },
         },
       ],
@@ -240,14 +235,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning={true}>
+    <html lang="en" suppressHydrationWarning={true} data-theme="dark">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
         <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" />
-        <link rel="icon" href="https://ik.imagekit.io/DEMOPROJECT/logo.png" type="image/png" />
-        <link rel="shortcut icon" href="https://ik.imagekit.io/DEMOPROJECT/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="https://ik.imagekit.io/DEMOPROJECT/logo.png" />
-        <meta name="theme-color" content="#7c3aed" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="color-scheme" content="dark light" />
         <script
           id="theme-initializer"
@@ -255,7 +250,8 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var theme = localStorage.getItem('happyqr_theme') || 'dark';
+                  var saved = localStorage.getItem('happyqr_theme');
+                  var theme = saved || 'dark';
                   document.documentElement.setAttribute('data-theme', theme);
                 } catch (e) {}
               })();

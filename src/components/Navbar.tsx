@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { ActiveTab } from "@/app/page";
-import { Settings } from "lucide-react";
+import { Settings, LogOut, Sparkles, MoreHorizontal } from "lucide-react";
 
 interface NavbarProps {
-  activeTab: ActiveTab;
-  setActiveTab: (tab: ActiveTab) => void;
+  activeTab?: ActiveTab;
+  setActiveTab?: (tab: ActiveTab) => void;
   theme: "dark" | "light";
   toggleTheme: () => void;
   userEmail: string | null;
@@ -14,8 +15,37 @@ interface NavbarProps {
   onLogout: () => void;
 }
 
+export function LogoMark({ size = 32 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ flexShrink: 0, display: "block" }}
+      aria-hidden="true"
+    >
+      {/* Top-Left Finder Eye */}
+      <rect x="10" y="10" width="34" height="34" rx="9" stroke="var(--accent)" strokeWidth="4.5" fill="none" />
+      <rect x="20" y="20" width="14" height="14" rx="3.5" fill="var(--accent)" />
+
+      {/* Top-Right Finder Eye */}
+      <rect x="56" y="10" width="34" height="34" rx="9" stroke="var(--accent)" strokeWidth="4.5" fill="none" />
+      <rect x="66" y="20" width="14" height="14" rx="3.5" fill="var(--accent)" />
+
+      {/* Bottom-Left Finder Eye */}
+      <rect x="10" y="56" width="34" height="34" rx="9" stroke="var(--accent)" strokeWidth="4.5" fill="none" />
+      <rect x="20" y="66" width="14" height="14" rx="3.5" fill="var(--accent)" />
+
+      {/* Bottom-Right Smile Arc */}
+      <path d="M 60 70 C 64 82, 82 82, 86 70" stroke="var(--accent)" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 export default function Navbar({
-  activeTab,
+  activeTab = "generate",
   setActiveTab,
   theme,
   toggleTheme,
@@ -26,6 +56,7 @@ export default function Navbar({
   const isAdmin = userEmail === "shashank8808108802@gmail.com";
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [userRole, setUserRole] = useState<"free" | "pro">("free");
+  const [isScrolled, setIsScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const loadUserRole = () => {
@@ -51,6 +82,15 @@ export default function Navbar({
   }, [userEmail]);
 
   useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 8);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setShowUserMenu(false);
@@ -60,78 +100,32 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const handleBrandClick = (e: React.MouseEvent) => {
+    if (setActiveTab) {
+      e.preventDefault();
+      setActiveTab("generate");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   return (
-    <nav className="navbar">
-      {/* Left side actions (logo + optional Admin button) */}
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="HappyQR Home"
-          style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
-          onClick={() => setActiveTab("generate")}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setActiveTab("generate");
-            }
-          }}
-        >
-          <img
-            src="https://ik.imagekit.io/DEMOPROJECT/logo.png"
-            alt="HappyQR Logo"
-            width={36}
-            height={36}
-            style={{ objectFit: "contain" }}
-          />
-        </div>
-        {isAdmin && (
-          <button
-            className={`btn btn-sm ${activeTab === "admin" ? "btn-primary" : "btn-secondary"}`}
-            onClick={() => setActiveTab("admin")}
-            style={{ fontSize: "11px", height: "28px", padding: "0 10px", display: "flex", alignItems: "center", gap: "5px" }}
-            id="nav-admin-btn"
-          >
-            <Settings size={14} />
-            Admin
-          </button>
-        )}
-      </div>
-
-      {/* Absolutely centered Website Name */}
-      <div
-        className="navbar-brand-centered"
-        role="button"
-        tabIndex={0}
-        aria-label="HappyQR Logo link"
-        style={{
-          position: "absolute",
-          left: "50%",
-          transform: "translateX(-50%)",
-          cursor: "pointer",
-        }}
-        onClick={() => setActiveTab("generate")}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setActiveTab("generate");
-          }
-        }}
+    <nav className={`navbar ${isScrolled ? "scrolled" : ""}`}>
+      {/* Brand logo (exactly one mark + wordmark) */}
+      <Link
+        href="/"
+        className="navbar-brand"
+        onClick={handleBrandClick}
+        aria-label="HappyQR Home"
       >
-        <span
-          style={{
-            fontSize: "19px",
-            fontWeight: 850,
-            color: "var(--text-primary)",
-            letterSpacing: "-0.5px",
-          }}
-        >
-          Happy<span style={{ color: "var(--accent-blue)" }}>QR</span>
+        <div className="navbar-logo-badge">
+          <LogoMark size={26} />
+        </div>
+        <span className="navbar-wordmark">
+          Happy<span className="navbar-wordmark-accent">QR</span>
         </span>
-      </div>
+      </Link>
 
-      {/* Right side actions */}
+      {/* Right side actions in strict priority order */}
       <div className="navbar-actions">
         {/* Theme Toggler */}
         <button
@@ -139,10 +133,9 @@ export default function Navbar({
           onClick={toggleTheme}
           title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
           aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          style={{ height: "30px", width: "30px" }}
         >
           {theme === "dark" ? (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
               <line x1="12" y1="21" x2="12" y2="23" />
@@ -154,41 +147,48 @@ export default function Navbar({
               <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
             </svg>
           ) : (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           )}
         </button>
 
-        {/* User Session buttons */}
+        {/* PRO chip on desktop if user has Pro */}
+        {userRole === "pro" && (
+          <span className="pro-chip desktop-only" title="Pro Account Active">
+            PRO
+          </span>
+        )}
+
+        {/* User Session buttons: Avatar dropdown or Sign In */}
         {userEmail ? (
-          <div style={{ position: "relative", display: "flex", alignItems: "center", gap: "8px" }} ref={menuRef}>
-            <span className={`role-badge role-badge-${userRole}`}>
-              {userRole}
-            </span>
+          <div className="navbar-user-dropdown" ref={menuRef}>
             <button
               className="user-menu-avatar-btn"
               onClick={() => setShowUserMenu(!showUserMenu)}
               title={`${userEmail} (${userRole.toUpperCase()})`}
+              aria-label="User account menu"
             >
               {userEmail[0].toUpperCase()}
             </button>
+
             {showUserMenu && (
               <div className="user-dropdown-menu">
-                <div className="user-dropdown-header" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <div className="user-dropdown-header">
                   <span className="user-dropdown-email">{userEmail}</span>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "4px" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "6px" }}>
                     <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>Account Tier:</span>
-                    <span className={`role-badge role-badge-${userRole}`} style={{ margin: 0 }}>
-                      {userRole}
+                    <span className="pro-chip" style={{ fontSize: "10px", padding: "2px 6px" }}>
+                      {userRole.toUpperCase()}
                     </span>
                   </div>
                 </div>
+
                 <div className="user-dropdown-divider" />
+
                 <button
                   type="button"
                   className="user-dropdown-item"
-                  style={{ color: "var(--accent-blue)" }}
                   onClick={() => {
                     const nextRole = userRole === "free" ? "pro" : "free";
                     try {
@@ -199,31 +199,42 @@ export default function Navbar({
                       window.dispatchEvent(new Event("storage"));
                       setTimeout(() => {
                         window.location.reload();
-                      }, 500);
+                      }, 400);
                     } catch {
                       /* ignore */
                     }
                   }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: 6 }}>
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                  </svg>
-                  {userRole === "free" ? "Upgrade to PRO" : "Revert to Free"}
+                  <Sparkles size={14} style={{ color: "var(--accent)" }} />
+                  <span>{userRole === "free" ? "Upgrade to PRO" : "Revert to Free"}</span>
                 </button>
+
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className="user-dropdown-item mobile-only"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      if (setActiveTab) setActiveTab("admin");
+                    }}
+                  >
+                    <Settings size={14} />
+                    <span>Admin Panel</span>
+                  </button>
+                )}
+
                 <div className="user-dropdown-divider" />
+
                 <button
+                  type="button"
                   className="user-dropdown-item logout-btn"
                   onClick={() => {
                     setShowUserMenu(false);
                     onLogout();
                   }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginRight: 6 }}>
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <polyline points="16 17 21 12 16 7" />
-                    <line x1="21" y1="12" x2="9" y2="12" />
-                  </svg>
-                  Sign Out
+                  <LogOut size={14} />
+                  <span>Sign Out</span>
                 </button>
               </div>
             )}
@@ -232,9 +243,20 @@ export default function Navbar({
           <button
             className="btn btn-primary btn-sm"
             onClick={onLoginClick}
-            style={{ fontSize: "11px", height: "28px" }}
           >
             Sign In
+          </button>
+        )}
+
+        {/* Admin button (plain ghost button in text-secondary, desktop only) */}
+        {isAdmin && (
+          <button
+            className={`btn btn-ghost btn-sm desktop-only ${activeTab === "admin" ? "active" : ""}`}
+            onClick={() => setActiveTab && setActiveTab("admin")}
+            id="nav-admin-btn"
+          >
+            <Settings size={14} />
+            <span>Admin</span>
           </button>
         )}
       </div>
