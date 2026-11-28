@@ -12,6 +12,16 @@ const posters = [
   { id: "poster-whatsapp", file: "public/templates/poster-whatsapp.webp", qrBox: { x: 21.2, y: 25.9, w: 57.7, h: 45.5 }, url: "https://wa.me/919876543210" },
   { id: "poster-telegram", file: "public/templates/poster-telegram.webp", qrBox: { x: 21.3, y: 29.7, w: 57.5, h: 45.1 }, url: "https://t.me/happyqr" },
   { id: "poster-website", file: "public/templates/poster-website.webp", qrBox: { x: 23.2, y: 29.2, w: 53.8, h: 42.2 }, url: "https://happyqr.io" },
+  { id: "poster-youtube", file: "public/templates/poster-youtube.webp", qrBox: { x: 23.4, y: 29.1, w: 53.3, h: 41.6 }, url: "https://youtube.com/@happyqr" },
+  { id: "poster-wifi", file: "public/templates/poster-wifi.webp", qrBox: { x: 23.1, y: 28.5, w: 53.9, h: 42.8 }, url: "WIFI:T:WPA;S:HappyCafe;P:secret123;;" },
+  { id: "poster-appointment", file: "public/templates/poster-appointment.webp", qrBox: { x: 23.3, y: 29.0, w: 52.6, h: 41.6 }, url: "https://happyqr.io/book" },
+  { id: "poster-feedback", file: "public/templates/poster-feedback.webp", qrBox: { x: 24.0, y: 28.9, w: 51.9, h: 41.9 }, url: "https://happyqr.io/feedback" },
+  { id: "poster-order", file: "public/templates/poster-order.webp", qrBox: { x: 23.5, y: 28.7, w: 52.5, h: 41.9 }, url: "https://happyqr.io/order" },
+  { id: "poster-app", file: "public/templates/poster-app.webp", qrBox: { x: 23.5, y: 28.7, w: 52.6, h: 42.2 }, url: "https://happyqr.io/app" },
+  { id: "poster-community", file: "public/templates/poster-community.webp", qrBox: { x: 23.4, y: 28.5, w: 53.1, h: 42.7 }, url: "https://happyqr.io/community" },
+  { id: "poster-contact", file: "public/templates/poster-contact.webp", qrBox: { x: 23.6, y: 28.9, w: 52.5, h: 42.0 }, url: "https://happyqr.io/contact" },
+  { id: "poster-portfolio", file: "public/templates/poster-portfolio.webp", qrBox: { x: 23.6, y: 28.5, w: 52.8, h: 42.5 }, url: "https://happyqr.io/portfolio" },
+  { id: "poster-offers", file: "public/templates/poster-offers.webp", qrBox: { x: 23.4, y: 28.7, w: 52.6, h: 42.0 }, url: "https://happyqr.io/offers" },
 ];
 
 async function run() {

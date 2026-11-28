@@ -850,26 +850,31 @@ export default function AdminPage() {
                     <div style={{ fontSize: "11px", color: "var(--text-tertiary)", fontFamily: "var(--font-mono)" }}>
                       x:{p.qrBox.x}% y:{p.qrBox.y}% w:{p.qrBox.w}% h:{p.qrBox.h}%
                     </div>
-                    {p.isBuiltIn ? (
-                      <span className="pro-chip" style={{ fontSize: "10px", alignSelf: "flex-start" }}>Built-In</span>
-                    ) : (
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginTop: "auto", paddingTop: "4px" }}>
+                      {p.isBuiltIn ? (
+                        <span className="pro-chip" style={{ fontSize: "10px" }}>Built-In</span>
+                      ) : (
+                        <span style={{ fontSize: "10px", color: "var(--text-tertiary)", fontWeight: 600 }}>Custom</span>
+                      )}
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        style={{ color: "var(--error)", marginTop: "auto" }}
+                        style={{ color: "var(--error)" }}
                         onClick={async () => {
-                          const res = await fetch(`/api/admin/posters?id=${p.id}`, { method: "DELETE" });
+                          const res = await fetch(`/api/admin/posters?id=${encodeURIComponent(p.id)}`, { method: "DELETE" });
                           if (res.ok) {
                             setPosters((prev) => prev.filter((x) => x.id !== p.id));
-                            setStatusMsg("Custom poster deleted.");
+                            setStatusMsg(`Poster "${p.name}" deleted.`);
                             setTimeout(() => setStatusMsg(null), 2500);
+                          } else {
+                            setDataError("Failed to delete poster.");
                           }
                         }}
                       >
                         <Trash2 size={13} />
                         <span>Delete</span>
                       </button>
-                    )}
+                    </div>
                   </div>
                 ))}
               </div>

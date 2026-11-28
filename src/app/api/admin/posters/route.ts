@@ -120,7 +120,18 @@ export async function DELETE(req: Request) {
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id") || "";
   try {
-    await db.collection("posters").deleteOne({ _id: new ObjectId(id) });
+    const query = ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { slug: id };
+    const doc = await db.collection("posters").findOne(query);
+    if (doc?.slug) {
+      await db
+        .collection<{ _id: string; value: string[] }>("settings")
+        .updateOne(
+          { _id: "deleted_posters" },
+          { $addToSet: { value: String(doc.slug) } },
+          { upsert: true }
+        );
+    }
+    await db.collection("posters").deleteOne(query);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Invalid poster id" }, { status: 400 });

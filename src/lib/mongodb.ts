@@ -83,9 +83,13 @@ async function ensureSetup(db: Db) {
       { upsert: true }
     );
 
+    const deletedDoc = await settingsCol.findOne({ _id: "deleted_posters" });
+    const deletedSlugs = new Set<string>(Array.isArray(deletedDoc?.value) ? (deletedDoc.value as string[]) : []);
+
     const postersCol = db.collection("posters");
     await postersCol.createIndex({ slug: 1 }, { unique: true, sparse: true });
     for (const p of POSTER_TEMPLATES) {
+      if (deletedSlugs.has(p.id)) continue;
       await postersCol.updateOne(
         { slug: p.id },
         {

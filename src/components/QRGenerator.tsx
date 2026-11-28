@@ -374,6 +374,7 @@ export default function QRGenerator({
   const [selfScanPassed, setSelfScanPassed] = useState(true);
   const [selfScanError, setSelfScanError] = useState<string | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(initialTemplateId || null);
+  const [topGalleryTab, setTopGalleryTab] = useState<"posters" | "presets">("posters");
   const [templateCategory, setTemplateCategory] = useState<"Trending" | TemplateCategory>("Trending");
   const [frameCategoryTab, setFrameCategoryTab] = useState<string>("All");
   const [testScanOpen, setTestScanOpen] = useState(false);
@@ -1204,9 +1205,26 @@ export default function QRGenerator({
 
       setQrDataUrl(canvas.toDataURL("image/png"));
       try {
-        const imgData = ctx.getImageData(0, 0, canvasW, canvasH);
         const { default: jsQR } = await import("jsqr");
-        const decoded = jsQR(imgData.data, canvasW, canvasH, { inversionAttempts: "attemptBoth" });
+        const checkCanvas = document.createElement("canvas");
+        checkCanvas.width = canvasW;
+        checkCanvas.height = canvasH;
+        const checkCtx = checkCanvas.getContext("2d");
+        let decoded = null;
+        if (checkCtx) {
+          checkCtx.fillStyle = "#FFFFFF";
+          checkCtx.fillRect(0, 0, canvasW, canvasH);
+          checkCtx.drawImage(canvas, 0, 0);
+          const imgData = checkCtx.getImageData(0, 0, canvasW, canvasH);
+          decoded = jsQR(imgData.data, canvasW, canvasH, { inversionAttempts: "attemptBoth" });
+          if (!decoded && (extraLeft > 0 || extraTop > 0 || extraRight > 0 || extraBottom > 0)) {
+            const cropSize = Math.min(baseQRSize, canvasW - extraLeft, canvasH - extraTop);
+            if (cropSize > 32) {
+              const cropData = checkCtx.getImageData(extraLeft, extraTop, cropSize, cropSize);
+              decoded = jsQR(cropData.data, cropSize, cropSize, { inversionAttempts: "attemptBoth" });
+            }
+          }
+        }
         if (decoded && decoded.data) {
           setSelfScanPassed(true);
           setSelfScanError(null);
@@ -1824,78 +1842,166 @@ export default function QRGenerator({
         </>
       )}
 
-      {/* ── One-Click Templates Gallery (Part A4) ── */}
+      {/* ── Print Posters & Quick Presets Gallery (Top Bar) ── */}
       <div className="card" style={{ marginBottom: "24px", padding: "18px 20px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginBottom: "14px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Sparkles size={16} style={{ color: "var(--accent)" }} />
-            <strong style={{ fontSize: "14px", color: "var(--text-primary)" }}>Quick Templates</strong>
-            <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>24 scannable presets</span>
-          </div>
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            {(["Trending", "Business", "Restaurant & Café", "Social Media", "Wedding & Events", "Sale & Festival"] as const).map((cat) => (
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <div style={{ display: "inline-flex", padding: "3px", borderRadius: "10px", background: "var(--bg-input)", border: "1px solid var(--border-default)" }}>
               <button
-                key={cat}
                 type="button"
-                className={`btn btn-sm ${templateCategory === cat ? "btn-primary" : "btn-ghost"}`}
-                style={{ fontSize: "12px", padding: "5px 10px" }}
-                onClick={() => setTemplateCategory(cat)}
+                className={`btn btn-sm ${topGalleryTab === "posters" ? "btn-primary" : "btn-ghost"}`}
+                style={{ minHeight: "32px", padding: "4px 12px", fontSize: "12.5px" }}
+                onClick={() => setTopGalleryTab("posters")}
               >
-                {cat}
+                <ImageIcon size={14} />
+                <span>Print Posters ({availablePosters.length})</span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${topGalleryTab === "presets" ? "btn-primary" : "btn-ghost"}`}
+                style={{ minHeight: "32px", padding: "4px 12px", fontSize: "12.5px" }}
+                onClick={() => setTopGalleryTab("presets")}
+              >
+                <Sparkles size={14} />
+                <span>Style Presets (24)</span>
+              </button>
+            </div>
+            {topGalleryTab === "posters" && selectedPoster && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                style={{ minHeight: "32px", padding: "4px 10px", fontSize: "12px" }}
+                onClick={() => setSelectedPoster(null)}
+              >
+                <X size={13} />
+                <span>Clear Poster ({selectedPoster.name})</span>
+              </button>
+            )}
+          </div>
+          {topGalleryTab === "presets" && (
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              {(["Trending", "Business", "Restaurant & Café", "Social Media", "Wedding & Events", "Sale & Festival"] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`btn btn-sm ${templateCategory === cat ? "btn-primary" : "btn-ghost"}`}
+                  style={{ fontSize: "12px", padding: "5px 10px" }}
+                  onClick={() => setTemplateCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {topGalleryTab === "posters" ? (
+          <div style={{ display: "flex", gap: "12px", overflowX: "auto", paddingBottom: "6px" }}>
+            {availablePosters.map((poster) => {
+              const isSelected = selectedPoster?.id === poster.id;
+              const isRecommended = poster.recommendedTypes.includes(contentType);
+              return (
+                <button
+                  key={poster.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPoster(isSelected ? null : poster);
+                    if (!isSelected) {
+                      setSettings((p) => ({ ...p, bgColor: "#FFFFFF" }));
+                      setBgHex("#FFFFFF");
+                      setCustomStyle((p) => ({ ...p, isTransparent: false }));
+                    }
+                  }}
+                  style={{
+                    minWidth: "128px",
+                    maxWidth: "136px",
+                    padding: "8px",
+                    borderRadius: "12px",
+                    border: isSelected ? "2px solid var(--accent)" : "1px solid var(--border-default)",
+                    background: isSelected ? "var(--accent-tint)" : "var(--bg-input)",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <img
+                    src={poster.file}
+                    alt={poster.name}
+                    width={120}
+                    height={150}
+                    loading="lazy"
+                    style={{ width: "100%", height: "136px", objectFit: "cover", borderRadius: "8px" }}
+                  />
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {poster.name}
+                  </span>
+                  {isRecommended ? (
+                    <span className="pro-chip" style={{ fontSize: "9px", padding: "2px 6px", alignSelf: "flex-start" }}>
+                      Recommended
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: "10.5px", color: "var(--text-tertiary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {poster.useCase}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div style={{ display: "flex", gap: "10px", overflowX: "auto", paddingBottom: "6px" }}>
+            {QR_TEMPLATES.filter((t) => (templateCategory === "Trending" ? t.trending : t.category === templateCategory)).map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => applyTemplate(tpl)}
+                style={{
+                  minWidth: "152px",
+                  padding: "10px 12px",
+                  borderRadius: "12px",
+                  border: activeTemplateId === tpl.id ? "1.5px solid var(--accent)" : "1px solid var(--border-default)",
+                  background: activeTemplateId === tpl.id ? "var(--accent-tint)" : "var(--bg-input)",
+                  textAlign: "left",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                  flexShrink: 0,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ display: "inline-flex", gap: "4px" }}>
+                    <span style={{ width: 12, height: 12, borderRadius: 3, background: tpl.fgColor, border: "1px solid rgba(255,255,255,0.2)" }} />
+                    <span style={{ width: 12, height: 12, borderRadius: 3, background: tpl.frameColor, border: "1px solid rgba(255,255,255,0.2)" }} />
+                  </span>
+                  {tpl.trending && <span style={{ fontSize: "10px", color: "var(--accent)", fontWeight: 700 }}>TRENDING</span>}
+                </div>
+                <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {tpl.name}
+                </span>
+                <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
+                  {tpl.ctaText}
+                </span>
               </button>
             ))}
           </div>
-        </div>
-        <div style={{ display: "flex", gap: "10px", overflowX: "auto", paddingBottom: "6px" }}>
-          {QR_TEMPLATES.filter((t) => (templateCategory === "Trending" ? t.trending : t.category === templateCategory)).map((tpl) => (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => applyTemplate(tpl)}
-              style={{
-                minWidth: "152px",
-                padding: "10px 12px",
-                borderRadius: "12px",
-                border: activeTemplateId === tpl.id ? "1.5px solid var(--accent)" : "1px solid var(--border-default)",
-                background: activeTemplateId === tpl.id ? "var(--accent-tint)" : "var(--bg-input)",
-                textAlign: "left",
-                cursor: "pointer",
-                display: "flex",
-                flexDirection: "column",
-                gap: "6px",
-                flexShrink: 0,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ display: "inline-flex", gap: "4px" }}>
-                  <span style={{ width: 12, height: 12, borderRadius: 3, background: tpl.fgColor, border: "1px solid rgba(255,255,255,0.2)" }} />
-                  <span style={{ width: 12, height: 12, borderRadius: 3, background: tpl.frameColor, border: "1px solid rgba(255,255,255,0.2)" }} />
-                </span>
-                {tpl.trending && <span style={{ fontSize: "10px", color: "var(--accent)", fontWeight: 700 }}>TRENDING</span>}
-              </div>
-              <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {tpl.name}
-              </span>
-              <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>
-                {tpl.ctaText}
-              </span>
-            </button>
-          ))}
-        </div>
+        )}
       </div>
 
       {/* ── Main Generator Grid ── */}
       <div className="generator-grid fade-in">
       {/* Left controls panel */}
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        {/* Slim 5-step progress rail (Part D5) */}
+        {/* Slim 4-step progress rail */}
         <nav aria-label="QR Creation Steps" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px", padding: "10px 14px", marginBottom: "8px", borderRadius: "12px", background: "var(--bg-card)", border: "1px solid var(--border-subtle)", overflowX: "auto" }}>
           {[
             { id: "content", label: "1. Content" },
             { id: "shapes", label: "2. Design" },
             { id: "logo", label: "3. Logo" },
             { id: "frame", label: "4. Frame" },
-            { id: "poster", label: "5. Poster" },
           ].map((step) => {
             const active = openSection === step.id;
             return (
@@ -3327,95 +3433,6 @@ export default function QRGenerator({
                 />
               </div>
 
-            </div>
-          )}
-        </div>
-
-        {/* Accordion Section 6: Print Posters (Part E) */}
-        <div className={`collapsible-section ${openSection === "poster" ? "is-open" : ""}`}>
-          <button
-            className={`collapsible-trigger ${openSection === "poster" ? "expanded" : ""}`}
-            onClick={() => toggleSection("poster")}
-          >
-            <div className="collapsible-trigger-left">
-              <div className="section-icon-badge">
-                <ImageIcon size={18} strokeWidth={1.8} />
-                <span className="badge-number">6</span>
-              </div>
-              <div className="section-text-block">
-                <div className="collapsible-trigger-title-row">
-                  <span className="collapsible-trigger-title">6. Print Posters (QR Slot)</span>
-                  <span className={`section-status-chip ${openSection === "poster" ? "chip-active" : "chip-default"}`}>
-                    {selectedPoster ? selectedPoster.name : "Optional"}
-                  </span>
-                </div>
-                <span className="collapsible-trigger-desc">Composite your QR directly into 1408×1760 print standee posters for UPI, Google Reviews, Maps, or Instagram.</span>
-              </div>
-            </div>
-            <svg className="collapsible-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-          {openSection === "poster" && (
-            <div className="collapsible-content" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <div style={{ display: "flex", gap: "12px", overflowX: "auto", paddingBottom: "6px" }}>
-                {availablePosters.map((poster) => {
-                  const isSelected = selectedPoster?.id === poster.id;
-                  const isRecommended = poster.recommendedTypes.includes(contentType);
-                  return (
-                    <button
-                      key={poster.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedPoster(isSelected ? null : poster);
-                        if (!isSelected) {
-                          setSettings((p) => ({ ...p, bgColor: "#FFFFFF" }));
-                          setBgHex("#FFFFFF");
-                          setCustomStyle((p) => ({ ...p, isTransparent: false }));
-                        }
-                      }}
-                      style={{
-                        minWidth: "136px",
-                        padding: "8px",
-                        borderRadius: "12px",
-                        border: isSelected ? "2px solid var(--accent)" : "1px solid var(--border-default)",
-                        background: isSelected ? "var(--accent-tint)" : "var(--bg-input)",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "6px",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <img
-                        src={poster.file}
-                        alt={poster.name}
-                        width={120}
-                        height={150}
-                        loading="lazy"
-                        style={{ width: "100%", height: "140px", objectFit: "cover", borderRadius: "8px" }}
-                      />
-                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-primary)" }}>{poster.name}</span>
-                      {isRecommended && (
-                        <span className="pro-chip" style={{ fontSize: "9px", padding: "2px 6px", alignSelf: "flex-start" }}>
-                          Perfect for this
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedPoster && (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", paddingTop: "8px", borderTop: "1px solid var(--border-subtle)" }}>
-                  <span style={{ fontSize: "12.5px", color: "var(--text-secondary)" }}>
-                    Selected: <strong>{selectedPoster.name}</strong> (white QR background enforced)
-                  </span>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelectedPoster(null)}>
-                    Clear Poster
-                  </button>
-                </div>
-              )}
             </div>
           )}
         </div>

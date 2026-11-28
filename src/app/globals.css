@@ -364,9 +364,10 @@ html, body {
 }
 
 .btn-sm {
-  height: 34px;
-  font-size: 12px;
-  padding: 0 14px;
+  min-height: 36px;
+  height: auto;
+  font-size: 12.5px;
+  padding: 7px 14px;
   border-radius: var(--radius-sm);
 }
 
@@ -3032,8 +3033,19 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 14px;
+  line-height: 1.25;
   border-radius: 12px;
   font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
   transition: all var(--transition);
 }
 
