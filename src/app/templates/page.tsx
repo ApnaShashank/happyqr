@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import PageShell from "@/components/PageShell";
 import { QR_TEMPLATES } from "@/data/templates";
+import { POSTER_TEMPLATES } from "@/data/posterTemplates";
 import { Sparkles, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -34,6 +36,38 @@ export default function TemplatesPage() {
             Click any template to open the studio with patterns, eyes, colours, and CTA frames pre-applied.
           </p>
         </div>
+
+        {/* Print Posters Section (Part E6) */}
+        <section style={{ marginBottom: "56px" }}>
+          <h2 style={{ fontSize: "22px", fontWeight: 700, marginBottom: "8px", color: "var(--text-primary)" }}>
+            Print Posters (4:5 Standees)
+          </h2>
+          <p style={{ fontSize: "14.5px", color: "var(--text-secondary)", marginBottom: "20px" }}>
+            Ready-to-print 1408×1760 posters with an auto-fitted QR slot. Click &quot;Use this poster&quot; to composite your live QR code.
+          </p>
+          <div className="features-grid">
+            {POSTER_TEMPLATES.map((poster) => (
+              <article key={poster.id} className="feature-card">
+                <div style={{ position: "relative", width: "100%", aspectRatio: "4 / 5", borderRadius: "10px", overflow: "hidden", marginBottom: "14px", border: "1px solid var(--border-subtle)" }}>
+                  <Image
+                    src={poster.file}
+                    alt={`${poster.name} print poster template`}
+                    width={1408}
+                    height={1760}
+                    loading="lazy"
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                </div>
+                <h3 className="feature-title">{poster.name}</h3>
+                <p className="feature-desc" style={{ marginBottom: "12px" }}>{poster.useCase}</p>
+                <Link href={`/?poster=${poster.id}#generator`} className="feature-action-link">
+                  <span>Use this poster</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
 
         {categories.map((cat) => {
           const items = QR_TEMPLATES.filter((t) => t.category === cat);

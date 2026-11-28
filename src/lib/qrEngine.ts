@@ -164,22 +164,19 @@ export const FRAME_CATALOG: FrameMeta[] = [
   { id: "sunburst", name: "Bistro Sunburst", category: "Restaurant & Food", hasCta: true, defaultCta: "FRESH DAILY" },
   { id: "circular-ring", name: "Coaster Ring", category: "Restaurant & Food", hasCta: true, defaultCta: "SCAN MENU" },
 
-  // Social & Marketing (7)
+  // Social & Marketing (6 — removed paint-splash per bold flat frame rules)
   { id: "follow-us-social", name: "Follow Us Social", category: "Social & Marketing", hasCta: true, defaultCta: "FOLLOW US" },
   { id: "review-us-stars", name: "Review Us 5-Star", category: "Social & Marketing", hasCta: true, defaultCta: "REVIEW US" },
   { id: "speech-bubble-bottom", name: "Speech Bubble", category: "Social & Marketing", hasCta: true, defaultCta: "SCAN ME" },
   { id: "bubble-bottom", name: "Chat Bubble Bottom", category: "Social & Marketing", hasCta: true, defaultCta: "CHAT NOW" },
   { id: "bubble-top", name: "Chat Bubble Top", category: "Social & Marketing", hasCta: true, defaultCta: "FOLLOW" },
   { id: "retro-tv", name: "Media Screen", category: "Social & Marketing", hasCta: true, defaultCta: "WATCH VIDEO" },
-  { id: "paint-splash", name: "Creative Studio", category: "Social & Marketing", hasCta: true, defaultCta: "PORTFOLIO" },
 
-  // Sale & Offers (6)
+  // Sale & Offers (4 — removed neon-glow & gradient-burst per bold flat frame rules)
   { id: "shopping-bag", name: "Shopping Bag", category: "Sale & Offers", hasCta: true, defaultCta: "SHOP NOW" },
   { id: "tag-pendant", name: "Price Tag", category: "Sale & Offers", hasCta: true, defaultCta: "50% OFF" },
   { id: "ticket-coupon", name: "Coupon Ticket", category: "Sale & Offers", hasCta: true, defaultCta: "CLAIM OFFER" },
   { id: "gift-box", name: "Gift Voucher", category: "Sale & Offers", hasCta: true, defaultCta: "GIFT FOR YOU" },
-  { id: "gradient-burst", name: "Promo Burst", category: "Sale & Offers", hasCta: true, defaultCta: "FLASH SALE" },
-  { id: "neon-glow", name: "Highlight Frame", category: "Sale & Offers", hasCta: true, defaultCta: "LIMITED DEAL" },
 
   // Events & Wedding (6)
   { id: "ornamental", name: "Royal Ornamental", category: "Events & Wedding", hasCta: true, defaultCta: "OUR WEDDING" },
@@ -678,19 +675,22 @@ export function getInnerEyeSVG(
   return `<polygon points="${pts.join(" ")}" fill="${fill}"/>`;
 }
 
-// ── Live Mini-Preview SVGs for Picker Tiles (Part A1 & A2) ───────────────────
+// ── Live Mini-Preview SVGs for Picker Tiles (Part C7: Chunky 7x7 Grid) ───────
 export function renderPatternPreviewSVG(pattern: ModulePatternType): string {
   const grid = [
-    [1, 1, 0, 1],
-    [1, 0, 1, 1],
-    [0, 1, 1, 0],
-    [1, 1, 0, 1],
+    [1, 1, 1, 0, 1, 1, 1],
+    [1, 0, 1, 1, 1, 0, 1],
+    [1, 1, 0, 1, 0, 1, 1],
+    [0, 1, 1, 0, 1, 1, 0],
+    [1, 1, 0, 1, 0, 1, 1],
+    [1, 0, 1, 1, 1, 0, 1],
+    [1, 1, 1, 0, 1, 1, 1],
   ];
-  const cell = 7;
-  const pad = 2;
+  const cell = 5;
+  const pad = 1.5;
   let els = "";
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 4; c++) {
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
       if (!grid[r][c]) continue;
       els += getModuleSVGElement(
         pattern,
@@ -703,12 +703,46 @@ export function renderPatternPreviewSVG(pattern: ModulePatternType): string {
         (dr, dc) => {
           const nr = r + dr;
           const nc = c + dc;
-          return nr >= 0 && nr < 4 && nc >= 0 && nc < 4 && grid[nr][nc] === 1;
+          return nr >= 0 && nr < 7 && nc >= 0 && nc < 7 && grid[nr][nc] === 1;
         }
       );
     }
   }
-  return `<svg viewBox="0 0 32 32" width="28" height="28" xmlns="http://www.w3.org/2000/svg">${els}</svg>`;
+  return `<svg viewBox="0 0 38 38" width="32" height="32" xmlns="http://www.w3.org/2000/svg">${els}</svg>`;
+}
+
+export function renderFramePreviewSVG(frame: FrameMeta): string {
+  if (frame.id === "none") {
+    return `<svg viewBox="0 0 64 76" width="52" height="62" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="14" width="44" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="3" opacity="0.35"/>
+      <rect x="18" y="22" width="10" height="10" rx="2" fill="currentColor" opacity="0.5"/>
+      <rect x="36" y="22" width="10" height="10" rx="2" fill="currentColor" opacity="0.5"/>
+      <rect x="18" y="40" width="10" height="10" rx="2" fill="currentColor" opacity="0.5"/>
+      <rect x="36" y="40" width="10" height="10" rx="2" fill="currentColor" opacity="0.3"/>
+    </svg>`;
+  }
+
+  const isTop = frame.id.includes("top");
+  const isPill = frame.id.includes("sticker") || frame.id.includes("bubble");
+  const cta = (frame.defaultCta || "SCAN ME").slice(0, 10);
+  const rx = isPill ? 12 : 6;
+  const qrY = isTop ? 24 : 11;
+  const barY = isTop ? 5 : 55;
+
+  return `<svg viewBox="0 0 64 76" width="52" height="62" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="56" height="68" rx="${rx}" fill="none" stroke="currentColor" stroke-width="3.5"/>
+    <rect x="16" y="${qrY}" width="32" height="32" rx="3" fill="currentColor" opacity="0.14"/>
+    <rect x="19" y="${qrY + 3}" width="9" height="9" rx="1.5" fill="currentColor" opacity="0.8"/>
+    <rect x="36" y="${qrY + 3}" width="9" height="9" rx="1.5" fill="currentColor" opacity="0.8"/>
+    <rect x="19" y="${qrY + 20}" width="9" height="9" rx="1.5" fill="currentColor" opacity="0.8"/>
+    <rect x="36" y="${qrY + 20}" width="9" height="9" rx="1.5" fill="currentColor" opacity="0.5"/>
+    ${
+      frame.hasCta
+        ? `<rect x="6" y="${barY}" width="52" height="15" rx="4" fill="currentColor"/>
+           <text x="32" y="${barY + 10.5}" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="6.5" letter-spacing="0.5" text-anchor="middle">${cta}</text>`
+        : ""
+    }
+  </svg>`;
 }
 
 export function renderOuterEyePreviewSVG(shape: CornerOuterType): string {

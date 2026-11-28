@@ -7,10 +7,13 @@ import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Footer from "@/components/Footer";
-import QRGenerator from "@/components/QRGenerator";
 import ToastContainer from "@/components/Toast";
 import { useQRHistory } from "@/hooks/useQRHistory";
 import { useToast } from "@/hooks/useToast";
+
+const QRGenerator = dynamic(() => import("@/components/QRGenerator"), {
+  loading: () => <div className="card" style={{ padding: "48px", minHeight: "480px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
+});
 
 const BulkGenerator = dynamic(() => import("@/components/BulkGenerator"), {
   ssr: false,
