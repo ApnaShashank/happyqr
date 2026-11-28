@@ -18,7 +18,7 @@ export const POSTER_TEMPLATES: PosterTemplate[] = [
     name: "Instagram Followers",
     useCase: "Social Media & Creators",
     file: "/templates/poster-instagram.webp",
-    qrBox: { x: 19, y: 33.5, w: 62, h: 47.5 },
+    qrBox: { x: 21.9, y: 32.9, w: 56.3, h: 44.7 },
     recommendedTypes: ["social-media", "url"],
   },
   {
@@ -26,7 +26,7 @@ export const POSTER_TEMPLATES: PosterTemplate[] = [
     name: "Google Reviews",
     useCase: "Shops, Cafés & Clinics",
     file: "/templates/poster-google-review.webp",
-    qrBox: { x: 19, y: 39, w: 62, h: 48.5 },
+    qrBox: { x: 23.7, y: 43.8, w: 52.2, h: 41.2 },
     recommendedTypes: ["google-review"],
   },
   {
@@ -34,7 +34,7 @@ export const POSTER_TEMPLATES: PosterTemplate[] = [
     name: "Find Us / Directions",
     useCase: "Storefronts & Events",
     file: "/templates/poster-maps.webp",
-    qrBox: { x: 17.5, y: 31, w: 65, h: 52.5 },
+    qrBox: { x: 22.2, y: 38.9, w: 55.5, h: 43.8 },
     recommendedTypes: ["location", "event"],
   },
   {
@@ -42,7 +42,7 @@ export const POSTER_TEMPLATES: PosterTemplate[] = [
     name: "UPI Payment",
     useCase: "Billing Counters & Merchants",
     file: "/templates/poster-upi-pay.webp",
-    qrBox: { x: 23, y: 36, w: 54, h: 42.5 },
+    qrBox: { x: 22.8, y: 35.7, w: 54, h: 41.6 },
     recommendedTypes: ["upi"],
   },
 ];

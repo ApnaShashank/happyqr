@@ -44,9 +44,13 @@ export async function compositePosterWithQR(
   const bw = (poster.qrBox.w / 100) * width;
   const bh = (poster.qrBox.h / 100) * height;
 
-  // White quiet-zone backing inside qrBox
+  // Rounded white quiet-zone backing safely inside qrBox (preserves poster's rounded border)
+  ctx.save();
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(bx, by, bw, bh);
+  ctx.beginPath();
+  ctx.roundRect(bx + 6 * scale, by + 6 * scale, bw - 12 * scale, bh - 12 * scale, 24 * scale);
+  ctx.fill();
+  ctx.restore();
 
   // 7% padding inside qrBox, centered square
   const pad = bw * 0.07;
