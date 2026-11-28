@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 
 export async function GET(req: Request) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  const db = await getMongoDb();
+  if (!db) {
     return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   }
 
@@ -16,20 +16,27 @@ export async function GET(req: Request) {
   const limit = Math.min(200, Math.max(10, Number(searchParams.get("limit")) || 100));
   const typeFilter = searchParams.get("type");
 
-  let query = supabase
-    .from("events")
-    .select("id, user_id, anon_id, type, qr_type, meta, created_at")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
+  const filter: Record<string, unknown> = {};
   if (typeFilter && typeFilter !== "all") {
-    query = query.eq("type", typeFilter);
+    filter.type = typeFilter;
   }
 
-  const { data, error } = await query;
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
+  const docs = await db
+    .collection("events")
+    .find(filter)
+    .sort({ created_at: -1 })
+    .limit(limit)
+    .toArray();
 
-  return NextResponse.json({ logs: data || [] });
+  const logs = docs.map((d) => ({
+    id: d._id.toString(),
+    user_id: d.user_id || null,
+    anon_id: d.anon_id || null,
+    type: d.type,
+    qr_type: d.qr_type || null,
+    meta: d.meta || {},
+    created_at: d.created_at instanceof Date ? d.created_at.toISOString() : String(d.created_at),
+  }));
+
+  return NextResponse.json({ logs });
 }

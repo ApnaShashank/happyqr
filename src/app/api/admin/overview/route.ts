@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 
 export async function GET(req: Request) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  const db = await getMongoDb();
+  if (!db) {
     return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   }
 
@@ -26,18 +26,16 @@ export async function GET(req: Request) {
     startDate.setUTCHours(0, 0, 0, 0);
   }
 
-  const { data: events, error } = await supabase
-    .from("events")
-    .select("type, qr_type, user_id, anon_id, created_at")
-    .gte("created_at", startDate.toISOString())
-    .order("created_at", { ascending: true })
-    .limit(10000);
+  const rows = await db
+    .collection("events")
+    .find(
+      { created_at: { $gte: startDate } },
+      { projection: { type: 1, qr_type: 1, user_id: 1, anon_id: 1, created_at: 1 } }
+    )
+    .sort({ created_at: 1 })
+    .limit(10000)
+    .toArray();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  const rows = events || [];
   let qrsGenerated = 0;
   let downloads = 0;
   let uploads = 0;
@@ -58,7 +56,6 @@ export async function GET(req: Request) {
   const qrTypeCounts: Record<string, number> = {};
   const perDayMap: Record<string, number> = {};
 
-  // Pre-seed days in range
   const dayCursor = new Date(startDate);
   while (dayCursor <= now) {
     const key = dayCursor.toISOString().slice(0, 10);
@@ -67,27 +64,31 @@ export async function GET(req: Request) {
   }
 
   for (const ev of rows) {
-    if (ev.user_id) uniqueUsers.add(ev.user_id);
-    else if (ev.anon_id) uniqueGuests.add(ev.anon_id);
+    if (ev.user_id) uniqueUsers.add(String(ev.user_id));
+    else if (ev.anon_id) uniqueGuests.add(String(ev.anon_id));
 
-    if (ev.type in byFeature) {
-      byFeature[ev.type]++;
+    const type = String(ev.type || "");
+    if (type in byFeature) {
+      byFeature[type]++;
     }
 
-    if (ev.type === "generate_single" || ev.type === "generate_bulk" || ev.type === "generate_poster") {
+    const createdAtIso = ev.created_at instanceof Date ? ev.created_at.toISOString() : String(ev.created_at || "");
+
+    if (type === "generate_single" || type === "generate_bulk" || type === "generate_poster") {
       qrsGenerated++;
-      const day = ev.created_at.slice(0, 10);
-      perDayMap[day] = (perDayMap[day] || 0) + 1;
-    } else if (ev.type === "download_png" || ev.type === "download_svg" || ev.type === "download_pdf") {
+      const day = createdAtIso.slice(0, 10);
+      if (day) perDayMap[day] = (perDayMap[day] || 0) + 1;
+    } else if (type === "download_png" || type === "download_svg" || type === "download_pdf") {
       downloads++;
-    } else if (ev.type === "upload_file") {
+    } else if (type === "upload_file") {
       uploads++;
-    } else if (ev.type === "signup") {
+    } else if (type === "signup") {
       signups++;
     }
 
     if (ev.qr_type) {
-      qrTypeCounts[ev.qr_type] = (qrTypeCounts[ev.qr_type] || 0) + 1;
+      const qt = String(ev.qr_type);
+      qrTypeCounts[qt] = (qrTypeCounts[qt] || 0) + 1;
     }
   }
 

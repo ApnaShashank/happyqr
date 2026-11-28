@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getAppSettings } from "@/lib/limits";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -16,31 +16,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  const db = await getMongoDb();
+  if (!db) {
     return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   }
 
   const body = await req.json().catch(() => null);
-  if (!body) {
-    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
-  }
-
-  const updates: { key: string; value: unknown }[] = [];
-  if (body.limits) {
-    updates.push({ key: "limits", value: body.limits });
-  }
-  if (body.features) {
-    updates.push({ key: "features", value: body.features });
-  }
-
-  if (updates.length === 0) {
+  if (!body || (!body.limits && !body.features)) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
-  const { error } = await supabase.from("settings").upsert(updates, { onConflict: "key" });
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  const settingsCol = db.collection<{ _id: string; value: unknown }>("settings");
+
+  if (body.limits) {
+    await settingsCol.updateOne(
+      { _id: "limits" },
+      { $set: { value: body.limits } },
+      { upsert: true }
+    );
+  }
+  if (body.features) {
+    await settingsCol.updateOne(
+      { _id: "features" },
+      { $set: { value: body.features } },
+      { upsert: true }
+    );
   }
 
   return NextResponse.json({ ok: true });

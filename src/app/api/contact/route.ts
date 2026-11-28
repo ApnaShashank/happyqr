@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 
 export async function POST(req: Request) {
   try {
@@ -15,24 +15,20 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
+    const db = await getMongoDb();
+    if (!db) {
       return NextResponse.json(
         { error: "Database is currently unavailable. Please email support directly." },
         { status: 503 }
       );
     }
 
-    const { error } = await supabase.from("contact_messages").insert({
+    await db.collection("contact_messages").insertOne({
       name,
       email,
       message,
+      created_at: new Date(),
     });
-
-    if (error) {
-      console.error("[HappyQR Contact Error]:", error.message);
-      return NextResponse.json({ error: "Failed to save your message." }, { status: 500 });
-    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

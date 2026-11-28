@@ -1,4 +1,5 @@
-import { getSupabaseAdmin } from "./supabase";
+import { ObjectId } from "mongodb";
+import { getMongoDb } from "./mongodb";
 
 export type FeatureKey = "single" | "bulk" | "poster" | "uploads";
 export type TierKey = "anon" | "free" | "pro";
@@ -41,34 +42,30 @@ export async function getAppSettings(): Promise<{
   features: FeaturesConfig;
   dbConnected: boolean;
 }> {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  const db = await getMongoDb();
+  if (!db) {
     return { limits: null, features: DEFAULT_FEATURES, dbConnected: false };
   }
 
   try {
-    const { data, error } = await supabase
-      .from("settings")
-      .select("key, value")
-      .in("key", ["limits", "features"]);
-
-    if (error) {
-      console.error("[HappyQR] Failed to read settings:", error.message);
-      return { limits: null, features: DEFAULT_FEATURES, dbConnected: false };
-    }
+    const docs = await db
+      .collection<{ _id: string; value: Record<string, unknown> }>("settings")
+      .find({ _id: { $in: ["limits", "features"] } })
+      .toArray();
 
     let limits: LimitsConfig = DEFAULT_LIMITS;
     let features: FeaturesConfig = DEFAULT_FEATURES;
 
-    for (const row of data || []) {
-      if (row.key === "limits" && row.value) {
+    for (const doc of docs) {
+      if (doc._id === "limits" && doc.value) {
+        const val = doc.value as Partial<LimitsConfig>;
         limits = {
-          anon: { ...DEFAULT_LIMITS.anon, ...(row.value.anon || {}) },
-          free: { ...DEFAULT_LIMITS.free, ...(row.value.free || {}) },
-          pro: { ...DEFAULT_LIMITS.pro, ...(row.value.pro || {}) },
+          anon: { ...DEFAULT_LIMITS.anon, ...(val.anon || {}) },
+          free: { ...DEFAULT_LIMITS.free, ...(val.free || {}) },
+          pro: { ...DEFAULT_LIMITS.pro, ...(val.pro || {}) },
         };
-      } else if (row.key === "features" && row.value) {
-        features = { ...DEFAULT_FEATURES, ...row.value };
+      } else if (doc._id === "features" && doc.value) {
+        features = { ...DEFAULT_FEATURES, ...(doc.value as Partial<FeaturesConfig>) };
       }
     }
 
@@ -98,10 +95,9 @@ export async function checkFeatureLimit(params: {
   tier: TierKey;
 }> {
   const { userId, anonId, feature } = params;
-  const supabase = getSupabaseAdmin();
+  const db = await getMongoDb();
 
-  // If DB is not configured yet, allow graceful fallback with default limits
-  if (!supabase) {
+  if (!db) {
     const tier: TierKey = userId ? "free" : "anon";
     const limit = DEFAULT_LIMITS[tier][feature];
     return {
@@ -116,7 +112,6 @@ export async function checkFeatureLimit(params: {
   const { limits, features } = await getAppSettings();
   const effectiveLimits = limits || DEFAULT_LIMITS;
 
-  // Feature flags check
   if (feature === "bulk" && !features.bulk_enabled) {
     return { allowed: false, used: 0, limit: 0, tier: "anon", reason: "Bulk generation is currently disabled by admin." };
   }
@@ -130,13 +125,17 @@ export async function checkFeatureLimit(params: {
   let tier: TierKey = "anon";
 
   if (userId) {
-    const { data: userRow, error: userError } = await supabase
-      .from("users")
-      .select("plan, is_blocked")
-      .eq("id", userId)
-      .single();
+    let userRow = null;
+    try {
+      userRow = await db.collection("users").findOne(
+        { _id: new ObjectId(userId) },
+        { projection: { plan: 1, is_blocked: 1 } }
+      );
+    } catch {
+      userRow = null;
+    }
 
-    if (userError || !userRow) {
+    if (!userRow) {
       return { allowed: false, used: 0, limit: 0, tier: "free", reason: "User account not found." };
     }
 
@@ -154,51 +153,47 @@ export async function checkFeatureLimit(params: {
       used: 0,
       limit: 0,
       tier,
-      reason: tier === "anon"
-        ? "Sign in with a free account to unlock this feature."
-        : "This feature is not available on your current plan.",
+      reason:
+        tier === "anon"
+          ? "Sign in with a free account to unlock this feature."
+          : "This feature is not available on your current plan.",
     };
   }
 
   const eventType = FEATURE_TO_EVENT_TYPE[feature];
-  let query = supabase
-    .from("events")
-    .select("*", { count: "exact", head: true })
-    .eq("type", eventType);
+  const filter: Record<string, unknown> = { type: eventType };
 
   if (userId) {
-    query = query.eq("user_id", userId);
+    filter.user_id = userId;
   } else if (anonId) {
-    query = query.eq("anon_id", anonId).is("user_id", null);
+    filter.anon_id = anonId;
+    filter.user_id = null;
   } else {
     return { allowed: true, used: 0, limit, tier };
   }
 
-  // Anon single is lifetime; all other limits are per-day (UTC midnight)
   if (!(tier === "anon" && feature === "single")) {
     const todayStart = new Date();
     todayStart.setUTCHours(0, 0, 0, 0);
-    query = query.gte("created_at", todayStart.toISOString());
+    filter.created_at = { $gte: todayStart };
   }
 
-  const { count, error: countErr } = await query;
-  if (countErr) {
-    console.error("[HappyQR] Count error:", countErr.message);
+  try {
+    const used = await db.collection("events").countDocuments(filter);
+    const allowed = used < limit;
+    return {
+      allowed,
+      used,
+      limit,
+      tier,
+      reason: allowed
+        ? undefined
+        : tier === "anon"
+          ? `Guest limit reached (${used}/${limit}). Sign in for higher daily limits!`
+          : `Daily limit reached (${used}/${limit}) for your ${tier.toUpperCase()} plan.`,
+    };
+  } catch (err) {
+    console.error("[HappyQR] Count error:", err);
     return { allowed: true, used: 0, limit, tier };
   }
-
-  const used = count || 0;
-  const allowed = used < limit;
-
-  return {
-    allowed,
-    used,
-    limit,
-    tier,
-    reason: allowed
-      ? undefined
-      : tier === "anon"
-        ? `Guest limit reached (${used}/${limit}). Sign in for higher daily limits!`
-        : `Daily limit reached (${used}/${limit}) for your ${tier.toUpperCase()} plan.`,
-  };
 }

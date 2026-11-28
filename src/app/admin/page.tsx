@@ -335,7 +335,7 @@ export default function AdminPage() {
               <div>
                 <h1 style={{ fontSize: "24px", fontWeight: 700, color: "var(--text-primary)" }}>Usage Overview</h1>
                 <p style={{ fontSize: "13px", color: "var(--text-tertiary)", marginTop: "4px" }}>
-                  Live metrics from Postgres events. Note: visitor &amp; pageview counts live in Vercel Analytics.
+                  Live metrics from MongoDB events. Note: visitor &amp; pageview counts live in Vercel Analytics.
                 </p>
               </div>
               <div style={{ display: "flex", gap: "6px" }}>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 import {
   ANON_COOKIE_NAME,
   getAnonIdFromCookies,
@@ -23,10 +23,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
+    const db = await getMongoDb();
+    if (!db) {
       return NextResponse.json(
-        { error: "Database is not configured. Please contact support." },
+        { error: "Database is not configured. Please add MONGODB_URI in environment variables." },
         { status: 503 }
       );
     }
@@ -39,12 +39,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data: existing } = await supabase
-      .from("users")
-      .select("id")
-      .eq("email", email)
-      .maybeSingle();
-
+    const usersCol = db.collection("users");
+    const existing = await usersCol.findOne({ email }, { projection: { _id: 1 } });
     if (existing) {
       return NextResponse.json(
         { error: "An account with this email already exists. Please log in." },
@@ -53,44 +49,37 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await hashPassword(password);
-    const { data: inserted, error: insertErr } = await supabase
-      .from("users")
-      .insert({
-        email,
-        name: name || null,
-        password_hash: passwordHash,
-        plan: "free",
-        is_blocked: false,
-      })
-      .select("id, email, name, plan")
-      .single();
+    const now = new Date();
+    const insertRes = await usersCol.insertOne({
+      email,
+      name: name || null,
+      password_hash: passwordHash,
+      plan: "free",
+      is_blocked: false,
+      created_at: now,
+      last_active_at: now,
+    });
 
-    if (insertErr || !inserted) {
-      console.error("[HappyQR Signup Error]:", insertErr?.message);
-      return NextResponse.json({ error: "Failed to create account." }, { status: 500 });
-    }
-
+    const userId = insertRes.insertedId.toString();
     const { anonId, isNew } = await getAnonIdFromCookies();
-    await supabase.from("events").insert({
-      user_id: inserted.id,
+
+    await db.collection("events").insertOne({
+      user_id: userId,
       anon_id: anonId,
       type: "signup",
+      qr_type: null,
       meta: { email },
+      created_at: now,
     });
 
     const token = await signSessionToken({
-      userId: inserted.id,
-      email: inserted.email,
-      plan: inserted.plan === "pro" ? "pro" : "free",
+      userId,
+      email,
+      plan: "free",
     });
 
     const res = NextResponse.json({
-      user: {
-        id: inserted.id,
-        email: inserted.email,
-        name: inserted.name,
-        plan: inserted.plan,
-      },
+      user: { id: userId, email, name: name || null, plan: "free" },
     });
 
     res.cookies.set(SESSION_COOKIE_NAME, token, {

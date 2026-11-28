@@ -5,7 +5,7 @@ import {
   getSessionFromRequestCookies,
 } from "@/lib/auth";
 import { checkFeatureLimit } from "@/lib/limits";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 
 export async function POST(req: Request) {
   try {
@@ -66,13 +66,15 @@ export async function POST(req: Request) {
 
     const data = await response.json();
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("events").insert({
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection("events").insertOne({
         user_id: session?.userId || null,
         anon_id: anonId,
         type: "upload_file",
+        qr_type: null,
         meta: { fileName: file.name, size: file.size },
+        created_at: new Date(),
       });
     }
 

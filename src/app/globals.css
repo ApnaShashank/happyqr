@@ -300,7 +300,7 @@ html, body {
 .form-select {
   width: 100%;
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -506,7 +506,7 @@ html, body {
   gap: 14px;
   padding: 12px 16px;
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition);
@@ -749,7 +749,7 @@ html, body {
 
 .bulk-result-item {
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 16px 12px;
   display: flex;
@@ -1504,9 +1504,9 @@ html, body {
 }
 
 .collapsible-trigger-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.4;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1534,9 +1534,10 @@ html, body {
 .collapsible-content {
   padding: 20px;
   background: var(--bg-card);
-  border-top: none;
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-subtle);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  animation: slideDown 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  opacity: 1;
 }
 
 @keyframes slideDown {
@@ -1575,7 +1576,7 @@ html, body {
   height: 44px;
   padding: 0 16px;
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -1986,7 +1987,7 @@ html, body {
   gap: 7px;
   padding: 12px 6px 9px;
   background: var(--bg-input);
-  border: 1.5px solid var(--border-subtle);
+  border: 1.5px solid var(--border-default);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.18s ease;
@@ -2200,7 +2201,7 @@ html, body {
   gap: 8px;
   padding: 8px 12px;
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   font-size: 12px;
   color: var(--text-tertiary);
@@ -2525,14 +2526,6 @@ html, body {
 }
 
 /* ── Steps Timeline ──────────────────────────────────────────── */
-
-.step-card:first-child {
-  padding-left: 0;
-}
-
-.step-card:last-child {
-  padding-right: 0;
-}
 
 .step-number {
   font-size: 48px;
@@ -3233,35 +3226,59 @@ textarea:focus-visible {
   border: 1px solid var(--border-default);
   border-radius: 16px;
   background: var(--bg-card);
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  box-shadow: var(--card-shadow);
   transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
   overflow: hidden;
 }
 
 .collapsible-section.is-open {
-  border-color: rgba(139, 92, 246, 0.5) !important;
-  background: rgba(139, 92, 246, 0.04) !important;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+  border-color: rgba(139, 92, 246, 0.55) !important;
+  background: var(--bg-card) !important;
+  box-shadow: var(--card-shadow-hover);
+}
+
+[data-theme="light"] .collapsible-section {
+  background: #FFFFFF;
+  border-color: var(--border-default);
+  box-shadow: var(--card-shadow);
 }
 
 [data-theme="light"] .collapsible-section.is-open {
-  border-color: rgba(124, 58, 237, 0.5) !important;
-  background: rgba(124, 58, 237, 0.03) !important;
+  border-color: rgba(124, 58, 237, 0.55) !important;
+  background: #FFFFFF !important;
 }
 
 .collapsible-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
   padding: 16px 20px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 .collapsible-trigger.expanded {
-  background: transparent !important;
-  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(139, 92, 246, 0.05) !important;
+  border-bottom: 1px solid var(--border-default);
+}
+
+[data-theme="light"] .collapsible-trigger.expanded {
+  background: rgba(124, 58, 237, 0.04) !important;
+  border-bottom: 1px solid var(--border-default);
 }
 
 /* Numbered chip in step header */
 
 .section-icon-badge {
+  position: relative;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -3274,27 +3291,38 @@ textarea:focus-visible {
 }
 
 .section-icon-badge .badge-number {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--accent) !important;
   color: #FFFFFF !important;
   border: 1.5px solid var(--bg-card) !important;
   font-weight: 800;
   font-size: 10px;
+  line-height: 1;
 }
 
 .section-status-chip {
   background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-tertiary);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 20px;
+  white-space: nowrap;
 }
 
 .collapsible-section.is-open .section-status-chip {
   background: var(--accent-tint) !important;
   color: var(--accent) !important;
-  border-color: rgba(139, 92, 246, 0.25) !important;
+  border-color: rgba(139, 92, 246, 0.3) !important;
 }
 
 /* ── Format Switcher Grid (Step 1) ── */
@@ -3343,10 +3371,19 @@ textarea:focus-visible {
 /* ── Shape & Corner Tile Pickers (Step 2) ── */
 
 .shape-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  position: relative;
+  cursor: pointer;
+  color: var(--text-secondary);
   background: var(--bg-input);
   border: 1px solid var(--border-default);
   border-radius: 12px;
-  min-height: 68px;
+  min-height: 72px;
   transition: all var(--transition);
 }
 
@@ -4071,39 +4108,51 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   height: 100%;
+  padding: 28px !important;
+  text-align: left;
 }
 
 .site-footer {
   position: relative;
-  background: var(--bg-secondary);
-  border-top: 1px solid var(--border-default);
-  padding: 56px 0 32px;
-  margin-top: 64px;
-  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  padding: 44px 36px 32px;
+  margin: 64px auto 32px;
+  max-width: 1200px;
+  width: calc(100% - 32px);
+  overflow: hidden;
 }
 
 .footer-grid {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+  width: 100%;
+  margin: 0 auto 32px;
+  padding: 0;
   display: grid;
   grid-template-columns: 1.5fr repeat(3, 1fr);
-  gap: 40px;
+  gap: 36px;
 }
 
 @media (max-width: 1023px) and (min-width: 640px) {
+  .site-footer {
+    padding: 36px 24px 28px;
+  }
   .footer-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
+    gap: 28px;
   }
 }
 
 @media (max-width: 639px) {
+  .site-footer {
+    padding: 28px 20px 80px;
+    width: calc(100% - 24px);
+    margin: 48px auto 24px;
+    border-radius: 16px;
+  }
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-  .site-footer {
-    padding-bottom: 80px;
   }
 }

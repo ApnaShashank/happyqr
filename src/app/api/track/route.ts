@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { ObjectId } from "mongodb";
+import { getMongoDb } from "@/lib/mongodb";
 import {
   ANON_COOKIE_NAME,
   getAnonIdFromCookies,
@@ -29,21 +30,25 @@ export async function POST(req: Request) {
     const session = await getSessionFromRequestCookies();
     const { anonId, isNew } = await getAnonIdFromCookies();
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      await supabase.from("events").insert({
+    const db = await getMongoDb();
+    if (db) {
+      await db.collection("events").insertOne({
         user_id: session?.userId || null,
         anon_id: anonId,
         type: body.type,
         qr_type: typeof body.qr_type === "string" ? body.qr_type.slice(0, 64) : null,
         meta: body.meta && typeof body.meta === "object" ? body.meta : {},
+        created_at: new Date(),
       });
 
       if (session?.userId) {
-        await supabase
-          .from("users")
-          .update({ last_active_at: new Date().toISOString() })
-          .eq("id", session.userId);
+        try {
+          await db
+            .collection("users")
+            .updateOne({ _id: new ObjectId(session.userId) }, { $set: { last_active_at: new Date() } });
+        } catch {
+          // ignore invalid ObjectId
+        }
       }
     }
 

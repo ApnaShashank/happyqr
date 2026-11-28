@@ -1,26 +1,31 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
+  const db = await getMongoDb();
+  if (!db) {
     return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   }
 
-  const { data, error } = await supabase
-    .from("contact_messages")
-    .select("id, name, email, message, created_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const docs = await db
+    .collection("contact_messages")
+    .find({})
+    .sort({ created_at: -1 })
+    .limit(100)
+    .toArray();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
+  const messages = docs.map((m) => ({
+    id: m._id.toString(),
+    name: m.name,
+    email: m.email,
+    message: m.message,
+    created_at: m.created_at instanceof Date ? m.created_at.toISOString() : String(m.created_at),
+  }));
 
-  return NextResponse.json({ messages: data || [] });
+  return NextResponse.json({ messages });
 }

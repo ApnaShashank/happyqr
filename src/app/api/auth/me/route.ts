@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { getSessionFromRequestCookies } from "@/lib/auth";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 import { getAppSettings } from "@/lib/limits";
 
 export async function GET() {
@@ -12,19 +13,23 @@ export async function GET() {
       return NextResponse.json({ user: null, features });
     }
 
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
+    const db = await getMongoDb();
+    if (!db) {
       return NextResponse.json({
         user: { id: session.userId, email: session.email, plan: session.plan },
         features,
       });
     }
 
-    const { data: user } = await supabase
-      .from("users")
-      .select("id, email, name, plan, is_blocked")
-      .eq("id", session.userId)
-      .maybeSingle();
+    let user = null;
+    try {
+      user = await db.collection("users").findOne(
+        { _id: new ObjectId(session.userId) },
+        { projection: { email: 1, name: 1, plan: 1, is_blocked: 1 } }
+      );
+    } catch {
+      user = null;
+    }
 
     if (!user || user.is_blocked) {
       return NextResponse.json({ user: null, features });
@@ -32,10 +37,10 @@ export async function GET() {
 
     return NextResponse.json({
       user: {
-        id: user.id,
+        id: user._id.toString(),
         email: user.email,
-        name: user.name,
-        plan: user.plan,
+        name: user.name || null,
+        plan: user.plan === "pro" ? "pro" : "free",
       },
       features,
     });

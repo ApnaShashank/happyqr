@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getMongoDb } from "@/lib/mongodb";
 import {
   ANON_COOKIE_NAME,
   getAnonIdFromCookies,
@@ -15,73 +15,60 @@ export async function POST(req: Request) {
     const password = typeof body?.password === "string" ? body.password : "";
 
     if (!email || !password) {
-      return NextResponse.json(
-        { error: "Email and password are required." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
     }
 
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
+    const db = await getMongoDb();
+    if (!db) {
       return NextResponse.json(
-        { error: "Database is not configured. Please contact support." },
+        { error: "Database is not configured. Please add MONGODB_URI in environment variables." },
         { status: 503 }
       );
     }
 
-    const { data: user, error } = await supabase
-      .from("users")
-      .select("id, email, name, password_hash, plan, is_blocked")
-      .eq("email", email)
-      .maybeSingle();
+    const usersCol = db.collection("users");
+    const user = await usersCol.findOne({ email });
 
-    if (error || !user || !user.password_hash) {
-      return NextResponse.json(
-        { error: "Invalid email or password." },
-        { status: 401 }
-      );
+    if (!user || !user.password_hash) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
     if (user.is_blocked) {
-      return NextResponse.json(
-        { error: "Your account has been suspended." },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Your account has been suspended." }, { status: 403 });
     }
 
-    const valid = await verifyPassword(password, user.password_hash);
+    const valid = await verifyPassword(password, String(user.password_hash));
     if (!valid) {
-      return NextResponse.json(
-        { error: "Invalid email or password." },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
-    await supabase
-      .from("users")
-      .update({ last_active_at: new Date().toISOString() })
-      .eq("id", user.id);
+    const now = new Date();
+    const userId = user._id.toString();
+    await usersCol.updateOne({ _id: user._id }, { $set: { last_active_at: now } });
 
     const { anonId, isNew } = await getAnonIdFromCookies();
-    await supabase.from("events").insert({
-      user_id: user.id,
+    await db.collection("events").insertOne({
+      user_id: userId,
       anon_id: anonId,
       type: "login",
+      qr_type: null,
       meta: { email: user.email },
+      created_at: now,
     });
 
+    const plan = user.plan === "pro" ? "pro" : "free";
     const token = await signSessionToken({
-      userId: user.id,
-      email: user.email,
-      plan: user.plan === "pro" ? "pro" : "free",
+      userId,
+      email: String(user.email),
+      plan,
     });
 
     const res = NextResponse.json({
       user: {
-        id: user.id,
+        id: userId,
         email: user.email,
-        name: user.name,
-        plan: user.plan,
+        name: user.name || null,
+        plan,
       },
     });
 

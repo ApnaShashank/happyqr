@@ -10,7 +10,7 @@ export const ANON_COOKIE_NAME = "happyqr_anon_id";
 function getSecretKey(): Uint8Array {
   const secret =
     process.env.ADMIN_PANEL_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.MONGODB_URI ||
     "happyqr-dev-fallback-secret-change-in-prod";
   return new TextEncoder().encode(secret);
 }
