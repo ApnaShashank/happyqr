@@ -9,14 +9,18 @@ export async function GET() {
   }
 
   try {
-    const customDocs = await db
+    const docs = await db
       .collection("posters")
       .find({})
-      .sort({ created_at: -1 })
-      .limit(50)
+      .sort({ isBuiltIn: -1, created_at: 1 })
+      .limit(100)
       .toArray();
 
-    const customPosters: PosterTemplate[] = customDocs.map((d) => ({
+    if (docs.length === 0) {
+      return NextResponse.json({ posters: POSTER_TEMPLATES });
+    }
+
+    const posters: PosterTemplate[] = docs.map((d) => ({
       id: String(d.slug || d._id.toString()),
       name: String(d.name || "Custom Poster"),
       useCase: String(d.useCase || "Custom Print Poster"),
@@ -25,9 +29,7 @@ export async function GET() {
       recommendedTypes: Array.isArray(d.recommendedTypes) ? d.recommendedTypes : [],
     }));
 
-    return NextResponse.json({
-      posters: [...POSTER_TEMPLATES, ...customPosters],
-    });
+    return NextResponse.json({ posters });
   } catch {
     return NextResponse.json({ posters: POSTER_TEMPLATES });
   }

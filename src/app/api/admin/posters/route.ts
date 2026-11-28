@@ -10,20 +10,20 @@ export async function GET() {
   }
 
   const db = await getMongoDb();
-  const builtIn = POSTER_TEMPLATES.map((p) => ({ ...p, isBuiltIn: true }));
+  const builtInFallback = POSTER_TEMPLATES.map((p) => ({ ...p, isBuiltIn: true }));
 
   if (!db) {
-    return NextResponse.json({ posters: builtIn, dbConnected: false });
+    return NextResponse.json({ posters: builtInFallback, dbConnected: false });
   }
 
   const docs = await db
     .collection("posters")
     .find({})
-    .sort({ created_at: -1 })
-    .limit(50)
+    .sort({ isBuiltIn: -1, created_at: 1 })
+    .limit(100)
     .toArray();
 
-  const custom = docs.map((d) => ({
+  const posters = docs.map((d) => ({
     id: d._id.toString(),
     slug: String(d.slug || d._id.toString()),
     name: String(d.name || "Custom Poster"),
@@ -31,10 +31,10 @@ export async function GET() {
     file: String(d.file || ""),
     qrBox: d.qrBox || { x: 22, y: 35, w: 56, h: 44 },
     recommendedTypes: Array.isArray(d.recommendedTypes) ? d.recommendedTypes : [],
-    isBuiltIn: false,
+    isBuiltIn: Boolean(d.isBuiltIn),
   }));
 
-  return NextResponse.json({ posters: [...builtIn, ...custom], dbConnected: true });
+  return NextResponse.json({ posters, dbConnected: true });
 }
 
 export async function POST(req: Request) {
@@ -60,7 +60,6 @@ export async function POST(req: Request) {
 
   let fileUrl = imageDataUrl;
 
-  // Upload to ImageKit if configured so MongoDB stays lightweight
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
   if (privateKey && imageDataUrl.startsWith("data:image/")) {
     try {
@@ -80,7 +79,7 @@ export async function POST(req: Request) {
         if (ikData.url) fileUrl = ikData.url;
       }
     } catch {
-      // fallback to stored data URL if ImageKit upload fails
+      // fallback to stored data URL
     }
   }
 
@@ -97,13 +96,14 @@ export async function POST(req: Request) {
       h: Number(qrBox.h) || 44,
     },
     recommendedTypes,
+    isBuiltIn: false,
     created_at: new Date(),
   };
 
   const ins = await db.collection("posters").insertOne(doc);
   return NextResponse.json({
     ok: true,
-    poster: { id: ins.insertedId.toString(), ...doc, isBuiltIn: false },
+    poster: { id: ins.insertedId.toString(), ...doc },
   });
 }
 

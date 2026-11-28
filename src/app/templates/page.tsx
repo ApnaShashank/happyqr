@@ -28,16 +28,17 @@ export default async function TemplatesPage() {
   try {
     const db = await getMongoDb();
     if (db) {
-      const custom = await db.collection("posters").find({}).sort({ created_at: -1 }).limit(50).toArray();
-      const mapped: PosterTemplate[] = custom.map((d) => ({
-        id: String(d.slug || d._id.toString()),
-        name: String(d.name || "Custom Poster"),
-        useCase: String(d.useCase || "Custom Print Poster"),
-        file: String(d.file || ""),
-        qrBox: d.qrBox || { x: 22, y: 35, w: 56, h: 44 },
-        recommendedTypes: Array.isArray(d.recommendedTypes) ? d.recommendedTypes : [],
-      }));
-      allPosters = [...POSTER_TEMPLATES, ...mapped];
+      const docs = await db.collection("posters").find({}).sort({ isBuiltIn: -1, created_at: 1 }).limit(100).toArray();
+      if (docs.length > 0) {
+        allPosters = docs.map((d) => ({
+          id: String(d.slug || d._id.toString()),
+          name: String(d.name || "Custom Poster"),
+          useCase: String(d.useCase || "Custom Print Poster"),
+          file: String(d.file || ""),
+          qrBox: d.qrBox || { x: 22, y: 35, w: 56, h: 44 },
+          recommendedTypes: Array.isArray(d.recommendedTypes) ? d.recommendedTypes : [],
+        }));
+      }
     }
   } catch {
     // fallback to built-in posters

@@ -1,4 +1,5 @@
 import { MongoClient, Db } from "mongodb";
+import { POSTER_TEMPLATES } from "@/data/posterTemplates";
 
 const globalForMongo = globalThis as unknown as {
   _mongoClientPromise?: Promise<MongoClient>;
@@ -81,6 +82,27 @@ async function ensureSetup(db: Db) {
       },
       { upsert: true }
     );
+
+    const postersCol = db.collection("posters");
+    await postersCol.createIndex({ slug: 1 }, { unique: true, sparse: true });
+    for (const p of POSTER_TEMPLATES) {
+      await postersCol.updateOne(
+        { slug: p.id },
+        {
+          $set: {
+            slug: p.id,
+            name: p.name,
+            useCase: p.useCase,
+            file: p.file,
+            qrBox: p.qrBox,
+            recommendedTypes: p.recommendedTypes,
+            isBuiltIn: true,
+          },
+          $setOnInsert: { created_at: new Date() },
+        },
+        { upsert: true }
+      );
+    }
   } catch (err) {
     console.error("[HappyQR MongoDB Setup Warning]:", err);
   }

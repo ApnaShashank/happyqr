@@ -4,10 +4,14 @@ const QRCode = require("qrcode");
 const jsQR = require("jsqr");
 
 const posters = [
-  { id: "poster-instagram", file: "public/templates/poster-instagram.webp", qrBox: { x: 19, y: 33.5, w: 62, h: 47.5 }, url: "https://instagram.com/happyqr" },
-  { id: "poster-google-review", file: "public/templates/poster-google-review.webp", qrBox: { x: 19, y: 39, w: 62, h: 48.5 }, url: "https://g.page/r/happyqr/review" },
-  { id: "poster-maps", file: "public/templates/poster-maps.webp", qrBox: { x: 17.5, y: 31, w: 65, h: 52.5 }, url: "https://maps.google.com/?q=28.6139,77.2090" },
-  { id: "poster-upi-pay", file: "public/templates/poster-upi-pay.webp", qrBox: { x: 23, y: 36, w: 54, h: 42.5 }, url: "upi://pay?pa=happyqr@okaxis&pn=HappyQR&cu=INR" },
+  { id: "poster-instagram", file: "public/templates/poster-instagram.webp", qrBox: { x: 21.9, y: 32.9, w: 56.3, h: 44.7 }, url: "https://instagram.com/happyqr" },
+  { id: "poster-google-review", file: "public/templates/poster-google-review.webp", qrBox: { x: 23.7, y: 43.8, w: 52.2, h: 41.2 }, url: "https://g.page/r/happyqr/review" },
+  { id: "poster-maps", file: "public/templates/poster-maps.webp", qrBox: { x: 22.2, y: 38.9, w: 55.5, h: 43.8 }, url: "https://maps.google.com/?q=28.6139,77.2090" },
+  { id: "poster-upi-pay", file: "public/templates/poster-upi-pay.webp", qrBox: { x: 22.8, y: 35.7, w: 54.0, h: 41.6 }, url: "upi://pay?pa=happyqr@okaxis&pn=HappyQR&cu=INR" },
+  { id: "poster-menu", file: "public/templates/poster-menu.webp", qrBox: { x: 23.7, y: 31.3, w: 52.8, h: 41.8 }, url: "https://happyqr.io/menu" },
+  { id: "poster-whatsapp", file: "public/templates/poster-whatsapp.webp", qrBox: { x: 21.2, y: 25.9, w: 57.7, h: 45.5 }, url: "https://wa.me/919876543210" },
+  { id: "poster-telegram", file: "public/templates/poster-telegram.webp", qrBox: { x: 21.3, y: 29.7, w: 57.5, h: 45.1 }, url: "https://t.me/happyqr" },
+  { id: "poster-website", file: "public/templates/poster-website.webp", qrBox: { x: 23.2, y: 29.2, w: 53.8, h: 42.2 }, url: "https://happyqr.io" },
 ];
 
 async function run() {
