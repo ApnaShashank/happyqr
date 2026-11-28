@@ -99,6 +99,9 @@ export default function AdminPage() {
   const [logFilter, setLogFilter] = useState("all");
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [dbConnected, setDbConnected] = useState<boolean>(true);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
 
   useEffect(() => {
@@ -112,36 +115,44 @@ export default function AdminPage() {
   const loadTabData = useCallback(async () => {
     if (!authenticated) return;
     setLoadingData(true);
+    setDataError(null);
     try {
       if (tab === "overview") {
         const res = await fetch(`/api/admin/overview?range=${range}`);
-        if (res.ok) setOverview(await res.json());
+        const data = await res.json();
+        if (!res.ok) setDataError(data.error || "Failed to load overview.");
+        else setOverview(data);
       } else if (tab === "users") {
         const res = await fetch("/api/admin/users");
-        if (res.ok) {
-          const data = await res.json();
-          setUsers(data.users || []);
-        }
+        const data = await res.json();
+        if (!res.ok) setDataError(data.error || "Failed to load users.");
+        else setUsers(data.users || []);
       } else if (tab === "settings") {
         const res = await fetch("/api/admin/settings");
-        if (res.ok) {
-          const data = await res.json();
+        const data = await res.json();
+        if (!res.ok) {
+          setDataError(data.error || "Failed to load settings.");
+        } else {
+          setDbConnected(Boolean(data.dbConnected));
           setLimits(data.limits);
           setFeatures(data.features);
+          if (!data.dbConnected) {
+            setDataError("MongoDB is not connected. Add MONGODB_URI to .env.local or Vercel to manage live settings.");
+          }
         }
       } else if (tab === "logs") {
         const res = await fetch(`/api/admin/logs?limit=100&type=${logFilter}`);
-        if (res.ok) {
-          const data = await res.json();
-          setLogs(data.logs || []);
-        }
+        const data = await res.json();
+        if (!res.ok) setDataError(data.error || "Failed to load logs.");
+        else setLogs(data.logs || []);
       } else if (tab === "messages") {
         const res = await fetch("/api/admin/messages");
-        if (res.ok) {
-          const data = await res.json();
-          setMessages(data.messages || []);
-        }
+        const data = await res.json();
+        if (!res.ok) setDataError(data.error || "Failed to load messages.");
+        else setMessages(data.messages || []);
       }
+    } catch {
+      setDataError("Network error while fetching admin data.");
     } finally {
       setLoadingData(false);
     }
@@ -211,14 +222,26 @@ export default function AdminPage() {
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!limits || !features) return;
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ limits, features }),
-    });
-    if (res.ok) {
-      setStatusMsg("Settings saved to database and active immediately.");
-      setTimeout(() => setStatusMsg(null), 3500);
+    setSavingSettings(true);
+    setDataError(null);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limits, features }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setStatusMsg("Settings saved to MongoDB and active immediately.");
+        setTimeout(() => setStatusMsg(null), 3500);
+        await loadTabData();
+      } else {
+        setDataError(data.error || "Failed to save settings.");
+      }
+    } catch {
+      setDataError("Network error while saving settings.");
+    } finally {
+      setSavingSettings(false);
     }
   };
 
@@ -301,6 +324,15 @@ export default function AdminPage() {
       </header>
 
       <main className="main-content" style={{ paddingTop: "32px", paddingBottom: "64px" }}>
+        {dataError && (
+          <div style={{ marginBottom: "20px", padding: "12px 16px", borderRadius: "var(--radius-md)", background: "rgba(248, 113, 113, 0.12)", border: "1px solid rgba(248, 113, 113, 0.35)", color: "var(--error)", fontSize: "14px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+            <span>{dataError}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={loadTabData}>
+              Retry
+            </button>
+          </div>
+        )}
+
         {statusMsg && (
           <div style={{ marginBottom: "20px", padding: "12px 16px", borderRadius: "var(--radius-md)", background: "var(--accent-tint)", border: "1px solid var(--accent)", color: "var(--text-primary)", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
             <Check size={16} style={{ color: "var(--accent)" }} />
@@ -499,6 +531,20 @@ export default function AdminPage() {
         )}
 
         {/* SETTINGS TAB */}
+        {tab === "settings" && !limits && !loadingData && (
+          <div className="card" style={{ padding: "24px" }}>
+            <h2 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "8px", color: "var(--text-primary)" }}>
+              Settings &amp; Limits Unavailable
+            </h2>
+            <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginBottom: "16px" }}>
+              {dbConnected ? "Could not load settings from MongoDB." : "Connect MongoDB via MONGODB_URI in .env.local or Vercel to view and edit live tier limits."}
+            </p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={loadTabData}>
+              Retry Connection
+            </button>
+          </div>
+        )}
+
         {tab === "settings" && limits && features && (
           <form onSubmit={handleSaveSettings} style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             <div className="card" style={{ padding: "24px" }}>
@@ -553,6 +599,7 @@ export default function AdminPage() {
                     <span style={{ fontSize: "14px", fontWeight: 500, color: "var(--text-primary)" }}>{item.label}</span>
                     <input
                       type="checkbox"
+                      style={{ width: "20px", height: "20px", minHeight: "20px", accentColor: "var(--accent)", cursor: "pointer" }}
                       checked={features[item.key]}
                       onChange={(e) => setFeatures({ ...features, [item.key]: e.target.checked })}
                     />
@@ -562,9 +609,9 @@ export default function AdminPage() {
             </div>
 
             <div>
-              <button type="submit" className="btn btn-primary">
+              <button type="submit" className="btn btn-primary" disabled={savingSettings}>
                 <Shield size={15} />
-                <span>Save Settings to Database</span>
+                <span>{savingSettings ? "Saving…" : "Save Settings to Database"}</span>
               </button>
             </div>
           </form>

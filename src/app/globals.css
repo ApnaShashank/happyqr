@@ -1134,13 +1134,14 @@ html, body {
 
   /* QR Actions */
   .qr-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
+    width: 100%;
   }
 
   .qr-actions .btn {
-    flex: unset;
-    width: 100%;
+    width: auto;
   }
 
   /* Bulk Generator - ensure full width */
@@ -2785,11 +2786,12 @@ html, body {
 
 .copy {
   box-sizing: border-box;
-  width: var(--button-diameter);
-  height: var(--button-diameter);
-  border-radius: var(--button-border-radius);
-  background-color: var(--button-bg);
-  color: var(--button-text-color);
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
   border: 1px solid var(--border-default);
   cursor: pointer;
   position: relative;
@@ -2798,6 +2800,45 @@ html, body {
   align-items: center;
   justify-content: center;
   transition: var(--transition);
+}
+
+.qr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.qr-png-split {
+  grid-column: 1 / -1;
+  display: flex;
+  width: 100%;
+  position: relative;
+}
+
+.qr-png-main-btn {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  white-space: nowrap;
+}
+
+.qr-png-chevron-btn {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  padding: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+.qr-secondary-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
 .tooltip {
@@ -4032,7 +4073,7 @@ textarea:focus-visible {
   }
 
   /* All touch targets >= 44px */
-  button, input, select, .theme-toggle, .user-menu-avatar-btn {
+  button:not(.color-preset-swatch), input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, .theme-toggle, .user-menu-avatar-btn {
     min-height: 44px;
   }
 }

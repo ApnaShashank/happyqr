@@ -1,6 +1,7 @@
 import Link from "next/link";
 import React from "react";
 import type { Metadata } from "next";
+import PageShell from "@/components/PageShell";
 
 export const metadata: Metadata = {
   title: "Terms of Service | HappyQR — Free QR Code Generator",
@@ -41,32 +42,33 @@ const breadcrumbsJsonLd = {
 
 export default function TermsPage() {
   return (
-    <>
+    <PageShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
       />
-      <div style={{ maxWidth: "840px", margin: "0 auto", padding: "48px 20px", color: "var(--text-primary)", fontFamily: "var(--font-sans)", lineHeight: "1.7" }}>
-        <header style={{ marginBottom: "36px", borderBottom: "1px solid var(--border-default)", paddingBottom: "24px" }}>
-          <Link
-            href="/"
-            style={{
-              color: "var(--accent)",
-              textDecoration: "none",
-              fontSize: "14px",
-              fontWeight: "600",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              marginBottom: "20px",
-            }}
-          >
-            ← Back to Generator
-          </Link>
-          <div className="hero-eyebrow" style={{ marginBottom: "12px" }}>
+      <div style={{ maxWidth: "840px", margin: "0 auto", padding: "12px 4px 48px", color: "var(--text-primary)", fontFamily: "var(--font-sans)", lineHeight: "1.7" }}>
+        <header style={{ marginBottom: "32px", borderBottom: "1px solid var(--border-default)", paddingBottom: "24px" }}>
+          <div style={{ marginBottom: "16px" }}>
+            <Link
+              href="/"
+              style={{
+                color: "var(--accent)",
+                textDecoration: "none",
+                fontSize: "14px",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              ← Back to Generator
+            </Link>
+          </div>
+          <div className="hero-eyebrow" style={{ marginBottom: "14px" }}>
             <span>Terms &amp; Policies</span>
           </div>
-          <h1 style={{ fontSize: "36px", fontWeight: "800", letterSpacing: "-0.03em", margin: 0 }}>
+          <h1 style={{ fontSize: "clamp(28px, 5vw, 36px)", fontWeight: "800", letterSpacing: "-0.03em", margin: 0 }}>
             Terms of Service
           </h1>
           <p style={{ color: "var(--text-secondary)", fontSize: "14px", marginTop: "10px" }}>
@@ -117,6 +119,6 @@ export default function TermsPage() {
           </div>
         </section>
       </div>
-    </>
+    </PageShell>
   );
 }
