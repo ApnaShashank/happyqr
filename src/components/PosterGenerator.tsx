@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import QRCode from "qrcode";
 import { Toast } from "@/hooks/useToast";
+import { track } from "@/lib/track";
 import { Lock, AlertCircle } from "lucide-react";
 
 interface PosterGeneratorProps {
@@ -123,52 +124,33 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Daily poster limit state
+  // Daily poster limit state (DB-enforced)
   const [dailyCount, setDailyCount] = useState(0);
+  const [posterLimit, setPosterLimit] = useState(userEmail ? 2 : 0);
+  const [limitAllowed, setLimitAllowed] = useState(Boolean(userEmail));
+  const [limitReason, setLimitReason] = useState<string | undefined>(undefined);
 
-  const getUserRole = (): "anon" | "free" | "pro" => {
-    if (!userEmail) return "anon";
-    if (typeof window === "undefined") return "free";
-    try {
-      const rolesMap = JSON.parse(localStorage.getItem("happyqr_user_roles") || "{}");
-      return rolesMap[userEmail] || "free";
-    } catch {
-      return "free";
-    }
+  const refreshLimit = () => {
+    fetch("/api/check-limit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feature: "poster" }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (typeof d.used === "number") setDailyCount(d.used);
+        if (typeof d.limit === "number") setPosterLimit(d.limit);
+        setLimitAllowed(Boolean(d.allowed));
+        setLimitReason(d.reason);
+      })
+      .catch(() => {});
   };
-
-  const getPosterLimit = (): number => {
-    if (typeof window === "undefined") return 0;
-    const role = getUserRole();
-    const key = `happyqr_limit_poster_${role}`;
-    const val = localStorage.getItem(key);
-    if (val !== null) return Number(val);
-    if (role === "anon") return 0;
-    if (role === "free") return 2;
-    return 10;
-  };
-
-  const currentRole = getUserRole();
-  const todayStr = new Date().toISOString().split("T")[0];
-  const storageKey = currentRole === "anon" 
-    ? `happyqr_poster_count_anon_${todayStr}`
-    : `happyqr_poster_count_${userEmail}_${todayStr}`;
 
   useEffect(() => {
-    if (typeof window !== "undefined" && storageKey) {
-      setDailyCount(Number(localStorage.getItem(storageKey) || "0"));
-    }
-  }, [storageKey]);
+    refreshLimit();
+  }, [userEmail]);
 
-  const incrementDailyCount = () => {
-    if (storageKey) {
-      const nextCount = dailyCount + 1;
-      localStorage.setItem(storageKey, String(nextCount));
-      setDailyCount(nextCount);
-    }
-  };
-
-  const isLimitReached = dailyCount >= getPosterLimit();
+  const isLimitReached = !limitAllowed;
 
   // When selected template changes, update inputs
   const selectTemplate = (tpl: TemplatePreset) => {
@@ -180,15 +162,20 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
   };
 
   const handleGenerateAIBackground = async () => {
-    if (isLimitReached) {
-      const role = getUserRole();
-      if (role === "anon") {
+    const check = await fetch("/api/check-limit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feature: "poster" }),
+    }).then((r) => r.json()).catch(() => ({ allowed: limitAllowed }));
+
+    if (!check.allowed) {
+      setLimitAllowed(false);
+      setLimitReason(check.reason);
+      if (!userEmail) {
         showToast("Guests are not allowed to generate AI background posters. Please sign in.", "error");
         onLoginClick();
-      } else if (role === "free") {
-        showToast(`Daily Poster Art limit reached for Free users (max ${getPosterLimit()} per day). Upgrade to PRO!`, "error");
       } else {
-        showToast(`Daily limit reached for PRO users (max ${getPosterLimit()} per day).`, "error");
+        showToast(check.reason || `Daily Poster Art limit reached (${posterLimit}/day).`, "error");
       }
       return;
     }
@@ -204,7 +191,8 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
       const data = await res.json();
       if (data.image) {
         setBgImageSrc(data.image);
-        incrementDailyCount();
+        track("generate_poster", "poster", { template: selectedTemplate.id });
+        setTimeout(refreshLimit, 400);
         showToast("AI background generated successfully!", "success");
       } else {
         throw new Error(data.error || "AI background generation failed");
@@ -328,8 +316,9 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
 
     const link = document.createElement("a");
     link.href = canvas.toDataURL("image/png");
-    link.download = `happyqr-poster-${selectedTemplate.id}-${Date.now()}.png`;
+    link.download = `happyqr-poster-${Date.now()}.png`;
     link.click();
+    track("download_png", "poster", { template: selectedTemplate.id });
     showToast("Premium Poster downloaded!", "success");
   };
 
@@ -370,19 +359,19 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
             style={{
               fontSize: "12px",
               fontWeight: 600,
-              color: isLimitReached ? "var(--accent-red)" : "var(--accent-green)",
+              color: isLimitReached ? "var(--error)" : "var(--success)",
             }}
           >
-            {currentRole === "anon" ? "Login for AI Art" : `${Math.max(0, getPosterLimit() - dailyCount)} generations left today`}
+            {!userEmail ? "Login for AI Art" : `${Math.max(0, posterLimit - dailyCount)} generations left today`}
           </span>
         </div>
         <div className="card-body">
           {isLimitReached && (
             <div
               style={{
-                background: "rgba(239, 68, 68, 0.15)",
-                color: "var(--accent-red)",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
+                background: "rgba(248, 113, 113, 0.12)",
+                color: "var(--error)",
+                border: "1px solid rgba(248, 113, 113, 0.3)",
                 padding: "12px",
                 borderRadius: "var(--radius-md)",
                 fontSize: "12px",
@@ -397,12 +386,10 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <AlertCircle size={16} style={{ flexShrink: 0 }} />
                 <span>
-                  {currentRole === "anon" && "Guests are not allowed to generate AI poster art backgrounds. Please Sign In."}
-                  {currentRole === "free" && `Daily generation limit reached for Free users (max ${getPosterLimit()} per day). Upgrade to PRO!`}
-                  {currentRole === "pro" && `Daily generation limit reached for PRO users (max ${getPosterLimit()} per day).`}
+                  {limitReason || `Daily Poster Art limit reached (${posterLimit} per day).`}
                 </span>
               </div>
-              {currentRole === "anon" && (
+              {!userEmail ? (
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
@@ -411,28 +398,14 @@ export default function PosterGenerator({ showToast, userEmail, onLoginClick }: 
                 >
                   Sign In
                 </button>
-              )}
-              {currentRole === "free" && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    try {
-                      const rolesMap = JSON.parse(localStorage.getItem("happyqr_user_roles") || "{}");
-                      if (userEmail) {
-                        rolesMap[userEmail] = "pro";
-                        localStorage.setItem("happyqr_user_roles", JSON.stringify(rolesMap));
-                        showToast("Upgraded to PRO! Poster limits updated.", "success");
-                        setTimeout(() => window.location.reload(), 500);
-                      }
-                    } catch {
-                      showToast("Upgrade failed.", "error");
-                    }
-                  }}
-                  style={{ height: "24px", fontSize: "11px", padding: "0 8px", background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#fff", border: "none" }}
+              ) : (
+                <a
+                  href="/pricing"
+                  className="btn btn-primary btn-sm"
+                  style={{ height: "24px", fontSize: "11px", padding: "0 10px" }}
                 >
-                  Upgrade to PRO
-                </button>
+                  View Pro
+                </a>
               )}
             </div>
           )}

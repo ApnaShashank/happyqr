@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import QRCode from "qrcode";
 import { QRHistoryEntry, QRSettings } from "@/types";
 import { Toast } from "@/hooks/useToast";
+import { track } from "@/lib/track";
 import { AlertTriangle, Download } from "lucide-react";
 
 interface BulkGeneratorProps {
@@ -37,32 +38,29 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
   const [progress, setProgress] = useState(0);
   const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const getUserRole = (): "anon" | "free" | "pro" => {
-    if (!userEmail) return "anon";
-    if (typeof window === "undefined") return "free";
-    try {
-      const rolesMap = JSON.parse(localStorage.getItem("happyqr_user_roles") || "{}");
-      return rolesMap[userEmail] || "free";
-    } catch {
-      return "free";
-    }
-  };
+  const [role, setRole] = useState<"anon" | "free" | "pro">(userEmail ? "free" : "anon");
+  const [bulkLimit, setBulkLimit] = useState<number>(userEmail ? 5 : 0);
+  const [limitAllowed, setLimitAllowed] = useState<boolean>(true);
+  const [limitReason, setLimitReason] = useState<string | undefined>(undefined);
 
-  const getBulkLimit = (): number => {
-    if (typeof window === "undefined") return 0;
-    const role = getUserRole();
-    const key = `happyqr_limit_bulk_${role}`;
-    const val = localStorage.getItem(key);
-    if (val !== null) return Number(val);
-    if (role === "anon") return 0;
-    if (role === "free") return 5;
-    return 100;
-  };
+  useEffect(() => {
+    fetch("/api/check-limit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feature: "bulk" }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.tier) setRole(d.tier);
+        if (typeof d.limit === "number") setBulkLimit(d.limit);
+        setLimitAllowed(Boolean(d.allowed));
+        setLimitReason(d.reason);
+      })
+      .catch(() => {});
+  }, [userEmail]);
 
   const parsedLines = rawInput.split("\n").map((l) => l.trim()).filter(Boolean);
-  const role = getUserRole();
-  const bulkLimit = getBulkLimit();
-  const isLimitReached = parsedLines.length > bulkLimit;
+  const isLimitReached = !limitAllowed || parsedLines.length > bulkLimit;
 
   // Ensure offscreen canvas exists
   const getCanvas = () => {
@@ -77,9 +75,23 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
       showToast("Add at least one URL or text per line.", "error");
       return;
     }
-    const bulkLimit = getBulkLimit();
-    if (parsedLines.length > bulkLimit) {
-      showToast(`Limit exceeded. Max ${bulkLimit} items allowed for your current role.`, "error");
+
+    const checkRes = await fetch("/api/check-limit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feature: "bulk" }),
+    }).then((r) => r.json()).catch(() => ({ allowed: true, limit: bulkLimit, tier: role }));
+
+    if (!checkRes.allowed) {
+      setLimitAllowed(false);
+      setLimitReason(checkRes.reason);
+      showToast(checkRes.reason || "Bulk generation limit reached.", "error");
+      return;
+    }
+
+    const maxAllowed = typeof checkRes.limit === "number" ? checkRes.limit : bulkLimit;
+    if (parsedLines.length > maxAllowed) {
+      showToast(`Limit exceeded. Max ${maxAllowed} items allowed for your current plan.`, "error");
       return;
     }
 
@@ -112,6 +124,9 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
 
     setIsGenerating(false);
     const successCount = results.filter((r) => r.status === "done").length;
+    if (successCount > 0) {
+      track("generate_bulk", "bulk", { count: successCount });
+    }
     showToast(`Generated ${successCount} / ${parsedLines.length} QR codes!`, "success");
 
     // Save to history
@@ -137,10 +152,11 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
       const a = document.createElement("a");
       a.href = item.dataUrl!;
       const safeName = item.content.replace(/[^a-zA-Z0-9]/g, "_").slice(0, 30);
-      a.download = `qr-${safeName}.png`;
+      a.download = `happyqr-bulk-${safeName}-${Date.now()}.png`;
       a.click();
       await new Promise((r) => setTimeout(r, 100));
     }
+    track("download_png", "bulk", { count: done.length });
     showToast(`Downloaded ${done.length} QR codes!`, "success");
   };
 
@@ -219,8 +235,9 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
                 }}
               >
                 <span>
-                  {role === "anon" && "Bulk QR Generation is not allowed for Guests. Please Sign In."}
-                  {role === "free" && `Bulk generation is limited to ${bulkLimit} items for Free users. (You entered ${parsedLines.length} items).`}
+                  {limitReason || (role === "anon"
+                    ? "Bulk QR Generation is not allowed for Guests. Please Sign In."
+                    : `Bulk generation is limited to ${bulkLimit} items for your plan. (You entered ${parsedLines.length} items).`)}
                 </span>
                 {role === "anon" ? (
                   <button
@@ -233,26 +250,13 @@ export default function BulkGenerator({ onGenerate, showToast, userEmail, onLogi
                   </button>
                 ) : (
                   role === "free" && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => {
-                        try {
-                          const rolesMap = JSON.parse(localStorage.getItem("happyqr_user_roles") || "{}");
-                          if (userEmail) {
-                            rolesMap[userEmail] = "pro";
-                            localStorage.setItem("happyqr_user_roles", JSON.stringify(rolesMap));
-                            showToast("Upgraded to PRO! Bulk limits updated.", "success");
-                            setTimeout(() => window.location.reload(), 500);
-                          }
-                        } catch {
-                          showToast("Upgrade failed.", "error");
-                        }
-                      }}
-                      style={{ height: "24px", fontSize: "11px", padding: "0 8px", background: "linear-gradient(135deg, #f59e0b, #d97706)", color: "#fff", border: "none" }}
+                    <a
+                      href="/pricing"
+                      className="btn btn-primary btn-sm"
+                      style={{ height: "24px", fontSize: "11px", padding: "0 10px" }}
                     >
-                      Upgrade to PRO
-                    </button>
+                      View Pro Plan
+                    </a>
                   )
                 )}
               </div>

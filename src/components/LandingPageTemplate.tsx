@@ -3,12 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import Navbar, { LogoMark } from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import QRGenerator from "@/components/QRGenerator";
 import ToastContainer from "@/components/Toast";
 import { useQRHistory } from "@/hooks/useQRHistory";
 import { useToast } from "@/hooks/useToast";
-import { ChevronDown, Sparkles, CheckCircle, Ban, Zap } from "lucide-react";
+import { ChevronDown, Sparkles } from "lucide-react";
 
 const BulkGenerator = dynamic(() => import("@/components/BulkGenerator"), {
   ssr: false,
@@ -35,8 +36,10 @@ export interface LandingPageProps {
   badge: string;
   h1: string;
   h1Subtitle: string;
-  initialContentType?: "url" | "text" | "email" | "phone" | "wifi" | "vcard" | "pdf" | "audio";
+  initialContentType?: "url" | "text" | "email" | "phone" | "wifi" | "vcard" | "pdf" | "audio" | "sms" | "whatsapp" | "google-review" | "upi" | "location" | "event" | "app-store" | "social-media" | "menu" | "coupon";
   initialOpenSection?: "content" | "shapes" | "colors" | "logo" | "frame";
+  initialFrameStyle?: string;
+  initialTemplateId?: string;
   isBulk?: boolean;
   introContent: React.ReactNode;
   stepGuide: { step: string; title: string; desc: string }[];
@@ -52,6 +55,8 @@ export default function LandingPageTemplate({
   h1Subtitle,
   initialContentType = "url",
   initialOpenSection = "content",
+  initialFrameStyle,
+  initialTemplateId,
   isBulk = false,
   introContent,
   stepGuide,
@@ -64,6 +69,7 @@ export default function LandingPageTemplate({
   
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userPlan, setUserPlan] = useState<"free" | "pro">("free");
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(null);
 
@@ -76,10 +82,15 @@ export default function LandingPageTemplate({
       document.documentElement.setAttribute("data-theme", "dark");
     }
 
-    const savedUser = localStorage.getItem("happyqr_user");
-    if (savedUser) {
-      setUserEmail(savedUser);
-    }
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.user?.email) {
+          setUserEmail(d.user.email);
+          setUserPlan(d.user.plan === "pro" ? "pro" : "free");
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const toggleTheme = () => {
@@ -89,15 +100,16 @@ export default function LandingPageTemplate({
     document.documentElement.setAttribute("data-theme", nextTheme);
   };
 
-  const handleLoginSuccess = (email: string) => {
+  const handleLoginSuccess = (email: string, plan: "free" | "pro" = "free") => {
     setUserEmail(email);
-    localStorage.setItem("happyqr_user", email);
+    setUserPlan(plan);
     showToast(`Logged in as ${email}`, "success");
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     setUserEmail(null);
-    localStorage.removeItem("happyqr_user");
+    setUserPlan("free");
     showToast("Logged out successfully", "info");
   };
 
@@ -160,6 +172,7 @@ export default function LandingPageTemplate({
         theme={theme}
         toggleTheme={toggleTheme}
         userEmail={userEmail}
+        userPlan={userPlan}
         onLoginClick={() => setIsAuthOpen(true)}
         onLogout={handleLogout}
       />
@@ -213,6 +226,8 @@ export default function LandingPageTemplate({
               onLoginClick={() => setIsAuthOpen(true)}
               initialContentType={initialContentType}
               initialOpenSection={initialOpenSection}
+              initialFrameStyle={initialFrameStyle}
+              initialTemplateId={initialTemplateId}
             />
           )}
         </section>
@@ -319,79 +334,7 @@ export default function LandingPageTemplate({
           </section>
 
           {/* Footer */}
-          <footer className="site-footer" role="contentinfo">
-            <div className="footer-module-field" aria-hidden="true" />
-            <div className="footer-grid">
-              <div className="footer-brand">
-                <div className="footer-logo" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <LogoMark size={28} />
-                  <span className="navbar-wordmark" style={{ fontSize: "20px" }}>
-                    Happy<span className="navbar-wordmark-accent">QR</span>
-                  </span>
-                </div>
-                <p className="footer-tagline">
-                  Free, high-resolution QR code generator with logo embedding and vector SVG downloads. No watermarks. Never expires.
-                </p>
-                <div className="footer-badges">
-                  <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                    <CheckCircle size={12} style={{ color: "var(--success)" }} /> Free Forever
-                  </span>
-                  <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                    <Ban size={12} style={{ color: "var(--error)" }} /> No Watermark
-                  </span>
-                  <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                    <Zap size={12} style={{ color: "var(--warning)" }} /> Instant Vector SVG
-                  </span>
-                </div>
-              </div>
-              <div className="footer-links-group">
-                <h4 className="footer-links-title">QR Code Types</h4>
-                <ul className="footer-links">
-                  <li><Link href="/url-qr-code-generator">URL / Website QR Code</Link></li>
-                  <li><Link href="/wifi-qr-code-generator">WiFi QR Code</Link></li>
-                  <li><Link href="/vcard-qr-code-generator">vCard Contact QR Code</Link></li>
-                  <li><Link href="/email-qr-code-generator">Email QR Code</Link></li>
-                  <li><Link href="/phone-qr-code-generator">Phone Number QR Code</Link></li>
-                  <li><Link href="/pdf-qr-code-generator">PDF Document QR Code</Link></li>
-                  <li><Link href="/audio-qr-code-generator">Audio File QR Code</Link></li>
-                  <li><Link href="/text-qr-code-generator">Plain Text QR Code</Link></li>
-                </ul>
-              </div>
-              <div className="footer-links-group">
-                <h4 className="footer-links-title">Design Features</h4>
-                <ul className="footer-links">
-                  <li><Link href="/bulk-qr-code-generator">Bulk QR Generation (100x)</Link></li>
-                  <li><Link href="/qr-code-generator-with-logo">Logo &amp; Brand Embedding</Link></li>
-                  <li><Link href="/url-qr-code-generator">Custom Module Shapes</Link></li>
-                  <li><Link href="/url-qr-code-generator">Corner &amp; Eye Styles</Link></li>
-                  <li><Link href="/url-qr-code-generator">Color Gradients</Link></li>
-                  <li><Link href="/url-qr-code-generator">Frames &amp; Labels</Link></li>
-                </ul>
-              </div>
-              <div className="footer-links-group">
-                <h4 className="footer-links-title">Download Formats</h4>
-                <ul className="footer-links">
-                  <li><Link href="/url-qr-code-generator">SVG — Scalable Vector</Link></li>
-                  <li><Link href="/url-qr-code-generator">PNG — 2048px (HD Print)</Link></li>
-                  <li><Link href="/url-qr-code-generator">PNG — 1024px (Standard)</Link></li>
-                  <li><Link href="/url-qr-code-generator">PNG — 512px (Web)</Link></li>
-                </ul>
-              </div>
-            </div>
-            <div className="footer-bottom">
-              <p className="footer-copy">
-                © {new Date().getFullYear()} HappyQR — Free QR Code Generator. All rights reserved.
-              </p>
-              <div className="footer-legal-links" style={{ display: "flex", gap: "16px", marginTop: "8px", marginBottom: "8px", justifyContent: "center", flexWrap: "wrap" }}>
-                <Link href="/about" className="hover-underline">About Us</Link>
-                <Link href="/privacy" className="hover-underline">Privacy Policy</Link>
-                <Link href="/terms" className="hover-underline">Terms of Service</Link>
-              </div>
-              <p className="footer-note" style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
-                Built with precision for creators, marketers, and businesses. Static QR codes never expire.
-              </p>
-            </div>
-          </footer>
+          <Footer />
         </article>
       </main>
       <ToastContainer toasts={toasts} />

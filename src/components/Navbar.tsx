@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { ActiveTab } from "@/app/page";
-import { Settings, LogOut, Sparkles, MoreHorizontal } from "lucide-react";
+import { LogOut, Sparkles } from "lucide-react";
 
 interface NavbarProps {
   activeTab?: ActiveTab;
@@ -11,6 +11,7 @@ interface NavbarProps {
   theme: "dark" | "light";
   toggleTheme: () => void;
   userEmail: string | null;
+  userPlan?: "free" | "pro";
   onLoginClick: () => void;
   onLogout: () => void;
 }
@@ -45,41 +46,17 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 }
 
 export default function Navbar({
-  activeTab = "generate",
   setActiveTab,
   theme,
   toggleTheme,
   userEmail,
+  userPlan = "free",
   onLoginClick,
   onLogout,
 }: NavbarProps) {
-  const isAdmin = userEmail === "shashank8808108802@gmail.com";
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [userRole, setUserRole] = useState<"free" | "pro">("free");
   const [isScrolled, setIsScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const loadUserRole = () => {
-    if (!userEmail) return;
-    try {
-      const rolesMap = JSON.parse(localStorage.getItem("happyqr_user_roles") || "{}");
-      setUserRole(rolesMap[userEmail] || "free");
-    } catch {
-      setUserRole("free");
-    }
-  };
-
-  useEffect(() => {
-    loadUserRole();
-  }, [userEmail]);
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      loadUserRole();
-    };
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, [userEmail]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -125,6 +102,14 @@ export default function Navbar({
         </span>
       </Link>
 
+      {/* Subtle nav links on desktop */}
+      <div className="navbar-nav-links desktop-only">
+        <Link href="/templates" className="navbar-nav-link">Templates</Link>
+        <Link href="/features" className="navbar-nav-link">Features</Link>
+        <Link href="/pricing" className="navbar-nav-link">Pricing</Link>
+        <Link href="/blog" className="navbar-nav-link">Blog</Link>
+      </div>
+
       {/* Right side actions in strict priority order */}
       <div className="navbar-actions">
         {/* Theme Toggler */}
@@ -154,7 +139,7 @@ export default function Navbar({
         </button>
 
         {/* PRO chip on desktop if user has Pro */}
-        {userRole === "pro" && (
+        {userEmail && userPlan === "pro" && (
           <span className="pro-chip desktop-only" title="Pro Account Active">
             PRO
           </span>
@@ -166,7 +151,7 @@ export default function Navbar({
             <button
               className="user-menu-avatar-btn"
               onClick={() => setShowUserMenu(!showUserMenu)}
-              title={`${userEmail} (${userRole.toUpperCase()})`}
+              title={`${userEmail} (${userPlan.toUpperCase()})`}
               aria-label="User account menu"
             >
               {userEmail[0].toUpperCase()}
@@ -179,49 +164,21 @@ export default function Navbar({
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "6px" }}>
                     <span style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>Account Tier:</span>
                     <span className="pro-chip" style={{ fontSize: "10px", padding: "2px 6px" }}>
-                      {userRole.toUpperCase()}
+                      {userPlan.toUpperCase()}
                     </span>
                   </div>
                 </div>
 
                 <div className="user-dropdown-divider" />
 
-                <button
-                  type="button"
+                <Link
+                  href="/pricing"
                   className="user-dropdown-item"
-                  onClick={() => {
-                    const nextRole = userRole === "free" ? "pro" : "free";
-                    try {
-                      const rolesMap = JSON.parse(localStorage.getItem("happyqr_user_roles") || "{}");
-                      rolesMap[userEmail] = nextRole;
-                      localStorage.setItem("happyqr_user_roles", JSON.stringify(rolesMap));
-                      setUserRole(nextRole);
-                      window.dispatchEvent(new Event("storage"));
-                      setTimeout(() => {
-                        window.location.reload();
-                      }, 400);
-                    } catch {
-                      /* ignore */
-                    }
-                  }}
+                  onClick={() => setShowUserMenu(false)}
                 >
                   <Sparkles size={14} style={{ color: "var(--accent)" }} />
-                  <span>{userRole === "free" ? "Upgrade to PRO" : "Revert to Free"}</span>
-                </button>
-
-                {isAdmin && (
-                  <button
-                    type="button"
-                    className="user-dropdown-item mobile-only"
-                    onClick={() => {
-                      setShowUserMenu(false);
-                      if (setActiveTab) setActiveTab("admin");
-                    }}
-                  >
-                    <Settings size={14} />
-                    <span>Admin Panel</span>
-                  </button>
-                )}
+                  <span>{userPlan === "free" ? "View Pro Plans" : "Pro Plan Details"}</span>
+                </Link>
 
                 <div className="user-dropdown-divider" />
 
@@ -245,18 +202,6 @@ export default function Navbar({
             onClick={onLoginClick}
           >
             Sign In
-          </button>
-        )}
-
-        {/* Admin button (plain ghost button in text-secondary, desktop only) */}
-        {isAdmin && (
-          <button
-            className={`btn btn-ghost btn-sm desktop-only ${activeTab === "admin" ? "active" : ""}`}
-            onClick={() => setActiveTab && setActiveTab("admin")}
-            id="nav-admin-btn"
-          >
-            <Settings size={14} />
-            <span>Admin</span>
           </button>
         )}
       </div>

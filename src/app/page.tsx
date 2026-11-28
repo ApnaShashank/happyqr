@@ -4,8 +4,9 @@ import Link from "next/link";
 
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
-import Navbar, { LogoMark } from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import Footer from "@/components/Footer";
 import QRGenerator from "@/components/QRGenerator";
 import ToastContainer from "@/components/Toast";
 import { useQRHistory } from "@/hooks/useQRHistory";
@@ -17,11 +18,6 @@ const BulkGenerator = dynamic(() => import("@/components/BulkGenerator"), {
 });
 
 const PosterGenerator = dynamic(() => import("@/components/PosterGenerator"), {
-  ssr: false,
-  loading: () => <div className="card" style={{ padding: "48px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
-});
-
-const AdminPanel = dynamic(() => import("@/components/AdminPanel"), {
   ssr: false,
   loading: () => <div className="card" style={{ padding: "48px", display: "flex", justifyContent: "center", alignItems: "center" }}><div className="spinner" /></div>
 });
@@ -56,14 +52,14 @@ export type ActiveTab = "generate" | "bulk" | "poster" | "history" | "admin";
 const FEATURES = [
   {
     icon: <Palette size={28} />,
-    title: "Custom Shapes & Colors",
-    desc: "Choose from 9 module shapes, 6 corner styles, solid colors or gradients. Complete design control.",
+    title: "15 Patterns & 10 Eye Styles",
+    desc: "Choose from 15 module patterns, 10 outer eyes, 8 inner eyes, solid colors or gradients. Complete design control.",
     link: "/url-qr-code-generator",
   },
   {
     icon: <ImageIcon size={28} />,
     title: "Logo & Brand Embedding",
-    desc: "Embed your company logo at the center with adjustable size, padding, and corner radius. Error correction ensures your QR stays scannable.",
+    desc: "Embed your company logo at the center with adjustable size, padding, and corner radius. Error correction Level H ensures scannability.",
     link: "/qr-code-generator-with-logo",
   },
   {
@@ -74,29 +70,33 @@ const FEATURES = [
   },
   {
     icon: <Download size={28} />,
-    title: "SVG & High-Res PNG Export",
-    desc: "Download pixel-perfect SVG vector files for print or PNG up to 2048×2048px. No watermarks, no hidden fees.",
+    title: "SVG, PDF & 4K PNG Export",
+    desc: "Download pixel-perfect SVG vectors, print-ready PDFs, or PNGs up to 4096×4096px. No watermarks, no hidden fees.",
+    link: "/#generator",
   },
   {
     icon: <Wifi size={28} />,
-    title: "WiFi QR Code Generator",
-    desc: "Generate QR codes for WiFi networks with WPA, WPA2, or WEP. Connect guests instantly without typing passwords.",
+    title: "WiFi & UPI QR Generator",
+    desc: "Generate QR codes for WiFi networks, UPI payments, WhatsApp chats, Google Reviews, menus, and vCards in seconds.",
     link: "/wifi-qr-code-generator",
   },
   {
     icon: <Tag size={28} />,
-    title: "Frames, Labels & Callouts",
-    desc: "Wrap your QR code in 20+ stylized frames like banners, tags, and badges. Add custom text labels like 'Scan Me' above or below.",
+    title: "45+ Frames & Editable CTAs",
+    desc: "Wrap your QR code in 45+ categorized frames with editable CTA text like 'SCAN ME', 'PAY HERE', or 'VIEW MENU'.",
+    link: "/templates",
   },
   {
     icon: <Sparkles size={28} />,
-    title: "AI Poster QR Art",
-    desc: "Transform any URL into a scannable art poster using AI-generated backgrounds and split-layout designs. Great for events and marketing.",
+    title: "24 One-Click Templates",
+    desc: "Apply curated templates for restaurants, retail sales, weddings, and businesses with a single click.",
+    link: "/templates",
   },
   {
     icon: <History size={28} />,
-    title: "Scan History & Re-Download",
-    desc: "Every QR code you create is saved locally. Browse, copy, or re-download up to 50 previously generated codes without any account.",
+    title: "Scan Guard & Local History",
+    desc: "Every QR is automatically verified with local self-scan decoding and contrast checks before export, plus local history.",
+    link: "/#generator",
   },
 ];
 
@@ -211,11 +211,9 @@ function SEOContentBlock() {
               </div>
               <h3 className="feature-title">{f.title}</h3>
               <p className="feature-desc">{f.desc}</p>
-              {f.link && (
-                <Link href={f.link} className="feature-action-link">
-                  Create now →
-                </Link>
-              )}
+              <Link href={f.link || "/#generator"} className="feature-action-link">
+                Create now →
+              </Link>
             </article>
           ))}
         </div>
@@ -261,79 +259,7 @@ function SEOContentBlock() {
       </div>
 
       {/* ── Footer ──────────────────────────────────────────── */}
-      <footer className="site-footer" role="contentinfo">
-        <div className="footer-module-field" aria-hidden="true" />
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="footer-logo" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <LogoMark size={28} />
-              <span className="navbar-wordmark" style={{ fontSize: "20px" }}>
-                Happy<span className="navbar-wordmark-accent">QR</span>
-              </span>
-            </div>
-            <p className="footer-tagline">
-              Free, high-resolution QR code generator with logo embedding and vector SVG downloads. No watermarks. Never expires.
-            </p>
-            <div className="footer-badges">
-              <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <CheckCircle size={12} style={{ color: "var(--success)" }} /> Free Forever
-              </span>
-              <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <Ban size={12} style={{ color: "var(--error)" }} /> No Watermark
-              </span>
-              <span className="footer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <Zap size={12} style={{ color: "var(--warning)" }} /> Instant Vector SVG
-              </span>
-            </div>
-          </div>
-          <div className="footer-links-group">
-            <h4 className="footer-links-title">QR Code Types</h4>
-            <ul className="footer-links">
-              <li><Link href="/url-qr-code-generator">URL / Website QR Code</Link></li>
-              <li><Link href="/wifi-qr-code-generator">WiFi QR Code</Link></li>
-              <li><Link href="/vcard-qr-code-generator">vCard Contact QR Code</Link></li>
-              <li><Link href="/email-qr-code-generator">Email QR Code</Link></li>
-              <li><Link href="/phone-qr-code-generator">Phone Number QR Code</Link></li>
-              <li><Link href="/pdf-qr-code-generator">PDF Document QR Code</Link></li>
-              <li><Link href="/audio-qr-code-generator">Audio File QR Code</Link></li>
-              <li><Link href="/text-qr-code-generator">Plain Text QR Code</Link></li>
-            </ul>
-          </div>
-          <div className="footer-links-group">
-            <h4 className="footer-links-title">Design Features</h4>
-            <ul className="footer-links">
-              <li><Link href="/bulk-qr-code-generator">Bulk QR Generation (100x)</Link></li>
-              <li><Link href="/qr-code-generator-with-logo">Logo &amp; Brand Embedding</Link></li>
-              <li><Link href="/url-qr-code-generator">Custom Module Shapes</Link></li>
-              <li><Link href="/url-qr-code-generator">Corner &amp; Eye Styles</Link></li>
-              <li><Link href="/url-qr-code-generator">Color Gradients</Link></li>
-              <li><Link href="/url-qr-code-generator">Frames &amp; Labels</Link></li>
-            </ul>
-          </div>
-          <div className="footer-links-group">
-            <h4 className="footer-links-title">Download Formats</h4>
-            <ul className="footer-links">
-              <li><Link href="/url-qr-code-generator">SVG — Scalable Vector</Link></li>
-              <li><Link href="/url-qr-code-generator">PNG — 2048px (HD Print)</Link></li>
-              <li><Link href="/url-qr-code-generator">PNG — 1024px (Standard)</Link></li>
-              <li><Link href="/url-qr-code-generator">PNG — 512px (Web)</Link></li>
-            </ul>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <p className="footer-copy">
-            © {new Date().getFullYear()} HappyQR — Free QR Code Generator. All rights reserved.
-          </p>
-          <div className="footer-legal-links" style={{ display: "flex", gap: "16px", marginTop: "8px", marginBottom: "8px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/about" className="hover-underline">About Us</Link>
-            <Link href="/privacy" className="hover-underline">Privacy Policy</Link>
-            <Link href="/terms" className="hover-underline">Terms of Service</Link>
-          </div>
-          <p className="footer-note" style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
-            Built with precision for creators, marketers, and businesses. Static QR codes never expire.
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </section>
   );
 }
@@ -345,6 +271,7 @@ export default function Home() {
   
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userPlan, setUserPlan] = useState<"free" | "pro">("free");
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   useEffect(() => {
@@ -356,10 +283,17 @@ export default function Home() {
       document.documentElement.setAttribute("data-theme", "dark");
     }
 
-    const savedUser = localStorage.getItem("happyqr_user");
-    if (savedUser) {
-      setUserEmail(savedUser);
-    }
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.user?.email) {
+          setUserEmail(d.user.email);
+          setUserPlan(d.user.plan === "pro" ? "pro" : "free");
+        } else {
+          setUserEmail(null);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const toggleTheme = () => {
@@ -369,24 +303,16 @@ export default function Home() {
     document.documentElement.setAttribute("data-theme", nextTheme);
   };
 
-  const handleLoginSuccess = (email: string) => {
+  const handleLoginSuccess = (email: string, plan: "free" | "pro" = "free") => {
     setUserEmail(email);
-    localStorage.setItem("happyqr_user", email);
-    try {
-      const registered = JSON.parse(localStorage.getItem("happyqr_registered_users") || "[]");
-      if (!registered.includes(email)) {
-        registered.push(email);
-        localStorage.setItem("happyqr_registered_users", JSON.stringify(registered));
-      }
-    } catch (e) {
-      /* ignore */
-    }
+    setUserPlan(plan);
     showToast(`Logged in as ${email}`, "success");
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     setUserEmail(null);
-    localStorage.removeItem("happyqr_user");
+    setUserPlan("free");
     showToast("Logged out successfully", "info");
   };
 
@@ -398,24 +324,27 @@ export default function Home() {
         theme={theme}
         toggleTheme={toggleTheme}
         userEmail={userEmail}
+        userPlan={userPlan}
         onLoginClick={() => setIsAuthOpen(true)}
         onLogout={handleLogout}
       />
       <main className="main-content">
         <Hero activeTab={activeTab} setActiveTab={setActiveTab} totalGenerated={totalGenerated} />
 
-        <div
-          id="panel-generate"
-          role="tabpanel"
-          aria-labelledby="tab-generate"
-          style={{ display: activeTab === "generate" ? "block" : "none" }}
-        >
-          <QRGenerator
-            onGenerate={(entry) => addToHistory(entry)}
-            showToast={showToast}
-            userEmail={userEmail}
-            onLoginClick={() => setIsAuthOpen(true)}
-          />
+        <div id="generator">
+          <div
+            id="panel-generate"
+            role="tabpanel"
+            aria-labelledby="tab-generate"
+            style={{ display: activeTab === "generate" ? "block" : "none" }}
+          >
+            <QRGenerator
+              onGenerate={(entry) => addToHistory(entry)}
+              showToast={showToast}
+              userEmail={userEmail}
+              onLoginClick={() => setIsAuthOpen(true)}
+            />
+          </div>
         </div>
 
         {activeTab === "bulk" && (
@@ -459,19 +388,6 @@ export default function Home() {
               onRemove={removeFromHistory}
               showToast={showToast}
               setActiveTab={setActiveTab}
-            />
-          </div>
-        )}
-
-        {activeTab === "admin" && (
-          <div
-            id="panel-admin"
-            role="tabpanel"
-            aria-labelledby="tab-admin"
-          >
-            <AdminPanel
-              showToast={showToast}
-              userEmail={userEmail}
             />
           </div>
         )}

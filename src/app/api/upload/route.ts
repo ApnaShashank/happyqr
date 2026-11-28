@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server";
-import { rateLimit } from "../rate-limit";
+import {
+  ANON_COOKIE_NAME,
+  getAnonIdFromCookies,
+  getSessionFromRequestCookies,
+} from "@/lib/auth";
+import { checkFeatureLimit } from "@/lib/limits";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "127.0.0.1";
-    
-    // Limit to 20 uploads per IP per 24 hours
-    const limitCheck = rateLimit(ip, 20, 24 * 60 * 60 * 1000);
-    if (!limitCheck.success) {
+    const session = await getSessionFromRequestCookies();
+    const { anonId, isNew } = await getAnonIdFromCookies();
+
+    const limitCheck = await checkFeatureLimit({
+      userId: session?.userId || null,
+      anonId,
+      feature: "uploads",
+    });
+
+    if (!limitCheck.allowed) {
       return NextResponse.json(
-        { error: "Too many uploads. Please try again tomorrow." },
+        { error: limitCheck.reason || "Upload limit reached." },
         { status: 429 }
       );
     }
@@ -25,12 +36,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "ImageKit private key not configured" }, { status: 500 });
     }
 
-    // Convert file to array buffer and base64
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const base64File = buffer.toString("base64");
 
-    // Prepare body for ImageKit API
     const uploadBody = new FormData();
     uploadBody.append("file", base64File);
     uploadBody.append("fileName", file.name);
@@ -56,9 +65,30 @@ export async function POST(req: Request) {
     }
 
     const data = await response.json();
-    return NextResponse.json({ url: data.url });
-  } catch (error: any) {
+
+    const supabase = getSupabaseAdmin();
+    if (supabase) {
+      await supabase.from("events").insert({
+        user_id: session?.userId || null,
+        anon_id: anonId,
+        type: "upload_file",
+        meta: { fileName: file.name, size: file.size },
+      });
+    }
+
+    const res = NextResponse.json({ url: data.url });
+    if (isNew) {
+      res.cookies.set(ANON_COOKIE_NAME, anonId, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
+    return res;
+  } catch (error: unknown) {
     console.error("Upload API error:", error);
-    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Internal server error";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

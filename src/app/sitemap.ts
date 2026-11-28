@@ -1,9 +1,37 @@
 import { MetadataRoute } from "next";
+import { getAllBlogPosts } from "@/lib/blog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://happyqr.vercel.app";
+  const baseUrl = "https://happyqr.io";
   const now = new Date();
-  
+
+  const qrToolSlugs = [
+    "url-qr-code-generator",
+    "wifi-qr-code-generator",
+    "vcard-qr-code-generator",
+    "qr-code-generator-with-logo",
+    "bulk-qr-code-generator",
+    "upi-qr-code-generator",
+    "whatsapp-qr-code-generator",
+    "google-review-qr-code-generator",
+    "menu-qr-code-generator",
+    "sms-qr-code-generator",
+    "location-qr-code-generator",
+    "event-qr-code-generator",
+    "app-store-qr-code-generator",
+    "social-media-qr-code-generator",
+    "coupon-qr-code-generator",
+    "pdf-qr-code-generator",
+    "email-qr-code-generator",
+    "phone-qr-code-generator",
+    "text-qr-code-generator",
+    "audio-qr-code-generator",
+  ];
+
+  const productSlugs = ["templates", "features", "pricing", "contact", "blog"];
+  const legalSlugs = ["about", "privacy", "terms"];
+  const blogPosts = getAllBlogPosts();
+
   return [
     {
       url: baseUrl,
@@ -11,83 +39,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1.0,
     },
-    {
-      url: `${baseUrl}/wifi-qr-code-generator`,
+    ...qrToolSlugs.map((slug) => ({
+      url: `${baseUrl}/${slug}`,
       lastModified: now,
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/vcard-qr-code-generator`,
+    })),
+    ...productSlugs.map((slug) => ({
+      url: `${baseUrl}/${slug}`,
       lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/url-qr-code-generator`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/qr-code-generator-with-logo`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/bulk-qr-code-generator`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/pdf-qr-code-generator`,
-      lastModified: now,
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/email-qr-code-generator`,
+    })),
+    ...blogPosts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.date),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+    ...legalSlugs.map((slug) => ({
+      url: `${baseUrl}/${slug}`,
       lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/phone-qr-code-generator`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/text-qr-code-generator`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/audio-qr-code-generator`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: now,
-      changeFrequency: "monthly",
+      changeFrequency: "monthly" as const,
       priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
+    })),
   ];
 }

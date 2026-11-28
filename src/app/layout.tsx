@@ -125,7 +125,7 @@ const jsonLd = {
       },
     },
     {
-      "@type": "WebApplication",
+      "@type": "SoftwareApplication",
       "@id": "https://happyqr.vercel.app/#app",
       name: "HappyQR",
       url: "https://happyqr.vercel.app",
