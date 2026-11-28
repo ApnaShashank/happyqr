@@ -46,8 +46,8 @@
   --accent-amber-muted: rgba(251, 191, 36, 0.12);
   --accent-red:      var(--error);
 
-  --card-shadow:     0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.25);
-  --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.5), 0 16px 36px rgba(0,0,0,0.35);
+  --card-shadow:     0 1px 2px rgba(0,0,0,0.22), 0 4px 12px rgba(0,0,0,0.16);
+  --card-shadow-hover: 0 6px 18px rgba(0,0,0,0.28);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.32);
@@ -109,8 +109,8 @@
   --accent-amber-muted: rgba(217, 119, 6, 0.08);
   --accent-red:      var(--error);
 
-  --card-shadow:     0 1px 2px rgba(20, 20, 40, 0.05), 0 12px 32px rgba(20, 20, 40, 0.07);
-  --card-shadow-hover: 0 4px 12px rgba(20, 20, 40, 0.08), 0 18px 40px rgba(20, 20, 40, 0.12);
+  --card-shadow:     0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.03);
+  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.06);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
@@ -2622,6 +2622,50 @@ html, body {
   width: 100%;
 }
 
+.qr-actions .btn {
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.qr-poster-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.qr-poster-actions .btn {
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  width: 100%;
+}
+
+@media (max-width: 420px) {
+  .qr-poster-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mobile-floating-live-card {
+  position: fixed;
+  bottom: 74px;
+  right: 14px;
+  width: 176px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-lg);
+  z-index: 950;
+}
+
 .qr-png-split {
   grid-column: 1 / -1;
   display: flex;
@@ -3633,6 +3677,9 @@ textarea:focus-visible {
 }
 
 .footer-module-field {
+  pointer-events: none;
+  position: relative;
+  z-index: 0;
   width: 100%;
   height: 16px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16' viewBox='0 0 20 16'%3E%3Crect x='2' y='2' width='8' height='8' rx='2' fill='%2323232F' opacity='0.4'/%3E%3Crect x='12' y='6' width='6' height='6' rx='1.5' fill='%238B5CF6' opacity='0.15'/%3E%3C/svg%3E");
@@ -3903,6 +3950,8 @@ textarea:focus-visible {
 }
 
 .footer-grid {
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin: 0 auto 32px;
   padding: 0;

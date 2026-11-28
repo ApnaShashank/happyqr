@@ -20,6 +20,8 @@ import {
   Upload,
   UserPlus,
   Activity,
+  Image as ImageIcon,
+  Trash2,
 } from "lucide-react";
 import { LogoMark } from "@/components/Navbar";
 
@@ -81,7 +83,17 @@ interface ContactMessage {
   created_at: string;
 }
 
-type AdminTab = "overview" | "users" | "settings" | "logs" | "messages";
+interface AdminPoster {
+  id: string;
+  name: string;
+  useCase: string;
+  file: string;
+  qrBox: { x: number; y: number; w: number; h: number };
+  recommendedTypes: string[];
+  isBuiltIn?: boolean;
+}
+
+type AdminTab = "overview" | "users" | "settings" | "posters" | "logs" | "messages";
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -98,6 +110,13 @@ export default function AdminPage() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [logFilter, setLogFilter] = useState("all");
   const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [posters, setPosters] = useState<AdminPoster[]>([]);
+  const [newPosterName, setNewPosterName] = useState("");
+  const [newPosterUseCase, setNewPosterUseCase] = useState("");
+  const [newPosterRecType, setNewPosterRecType] = useState("upi");
+  const [newPosterImg, setNewPosterImg] = useState<string | null>(null);
+  const [newQrBox, setNewQrBox] = useState({ x: 22, y: 35, w: 56, h: 44 });
+  const [uploadingPoster, setUploadingPoster] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [dataError, setDataError] = useState<string | null>(null);
   const [dbConnected, setDbConnected] = useState<boolean>(true);
@@ -150,6 +169,11 @@ export default function AdminPage() {
         const data = await res.json();
         if (!res.ok) setDataError(data.error || "Failed to load messages.");
         else setMessages(data.messages || []);
+      } else if (tab === "posters") {
+        const res = await fetch("/api/admin/posters");
+        const data = await res.json();
+        if (!res.ok) setDataError(data.error || "Failed to load posters.");
+        else setPosters(data.posters || []);
       }
     } catch {
       setDataError("Network error while fetching admin data.");
@@ -346,6 +370,7 @@ export default function AdminPage() {
             { id: "overview" as const, label: "Overview", icon: <BarChart3 size={15} /> },
             { id: "users" as const, label: "Users", icon: <Users size={15} /> },
             { id: "settings" as const, label: "Settings & Limits", icon: <Sliders size={15} /> },
+            { id: "posters" as const, label: "Print Posters", icon: <ImageIcon size={15} /> },
             { id: "logs" as const, label: "Event Logs", icon: <ListChecks size={15} /> },
             { id: "messages" as const, label: "Messages", icon: <Mail size={15} /> },
           ].map((item) => (
@@ -666,6 +691,189 @@ export default function AdminPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* PRINT POSTERS TAB */}
+        {tab === "posters" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <div className="card" style={{ padding: "24px" }}>
+              <h2 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "8px", color: "var(--text-primary)" }}>
+                Upload New Print Poster
+              </h2>
+              <p style={{ fontSize: "13px", color: "var(--text-secondary)", marginBottom: "18px" }}>
+                Upload a 4:5 poster image with a blank white QR box and set its exact QR slot percentages (%).
+              </p>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newPosterName || !newPosterImg) return;
+                  setUploadingPoster(true);
+                  setDataError(null);
+                  try {
+                    const res = await fetch("/api/admin/posters", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        name: newPosterName,
+                        useCase: newPosterUseCase || "Custom Print Poster",
+                        imageDataUrl: newPosterImg,
+                        qrBox: newQrBox,
+                        recommendedTypes: newPosterRecType ? [newPosterRecType] : [],
+                      }),
+                    });
+                    const d = await res.json();
+                    if (!res.ok) {
+                      setDataError(d.error || "Failed to upload poster.");
+                    } else {
+                      setStatusMsg(`Poster "${newPosterName}" added and live in Generator & /templates!`);
+                      setNewPosterName("");
+                      setNewPosterUseCase("");
+                      setNewPosterImg(null);
+                      await loadTabData();
+                      setTimeout(() => setStatusMsg(null), 3500);
+                    }
+                  } catch {
+                    setDataError("Network error uploading poster.");
+                  } finally {
+                    setUploadingPoster(false);
+                  }
+                }}
+                style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "20px", alignItems: "start" }}
+              >
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Poster Name</label>
+                    <input type="text" className="form-input" placeholder="e.g. Diwali Offer Standee" value={newPosterName} onChange={(e) => setNewPosterName(e.target.value)} required />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Use Case / Subtitle</label>
+                    <input type="text" className="form-input" placeholder="e.g. Retail & Counter Promos" value={newPosterUseCase} onChange={(e) => setNewPosterUseCase(e.target.value)} />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Smart Suggestion QR Type</label>
+                    <select className="form-select" value={newPosterRecType} onChange={(e) => setNewPosterRecType(e.target.value)}>
+                      <option value="upi">UPI Payment</option>
+                      <option value="google-review">Google Review</option>
+                      <option value="social-media">Social Media / Instagram</option>
+                      <option value="location">Location / Maps</option>
+                      <option value="menu">Restaurant Menu</option>
+                      <option value="whatsapp">WhatsApp</option>
+                      <option value="url">Website URL</option>
+                    </select>
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Poster Image (PNG / JPG / WebP)</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="form-input"
+                      style={{ paddingTop: "8px" }}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => setNewPosterImg(ev.target?.result as string);
+                        reader.readAsDataURL(f);
+                      }}
+                      required
+                    />
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                    {(["x", "y", "w", "h"] as const).map((axis) => (
+                      <div key={axis} className="form-group" style={{ marginBottom: 0 }}>
+                        <label className="form-label">QR Box {axis.toUpperCase()} (%)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min={0}
+                          max={100}
+                          className="form-input"
+                          value={newQrBox[axis]}
+                          onChange={(e) => setNewQrBox({ ...newQrBox, [axis]: Number(e.target.value) || 0 })}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <button type="submit" className="btn btn-primary" disabled={uploadingPoster || !newPosterImg}>
+                    <Upload size={15} />
+                    <span>{uploadingPoster ? "Uploading…" : "Save Poster to Database"}</span>
+                  </button>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                  <span className="form-label">Live QR Slot Preview</span>
+                  <div style={{ position: "relative", width: "220px", aspectRatio: "4 / 5", borderRadius: "12px", overflow: "hidden", border: "1px solid var(--border-default)", background: "var(--bg-secondary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {newPosterImg ? (
+                      <>
+                        <img src={newPosterImg} alt="New poster preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <div
+                          style={{
+                            position: "absolute",
+                            left: `${newQrBox.x}%`,
+                            top: `${newQrBox.y}%`,
+                            width: `${newQrBox.w}%`,
+                            height: `${newQrBox.h}%`,
+                            border: "2px dashed var(--accent)",
+                            background: "rgba(139, 92, 246, 0.16)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: "11px",
+                            fontWeight: 700,
+                            color: "var(--accent)",
+                          }}
+                        >
+                          QR SLOT
+                        </div>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: "12px", color: "var(--text-tertiary)", padding: "16px", textAlign: "center" }}>
+                        Select an image to preview QR slot alignment
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div className="card" style={{ padding: "24px" }}>
+              <h2 style={{ fontSize: "18px", fontWeight: 700, marginBottom: "16px", color: "var(--text-primary)" }}>
+                Active Print Posters ({posters.length})
+              </h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: "16px" }}>
+                {posters.map((p) => (
+                  <div key={p.id} style={{ padding: "12px", borderRadius: "12px", border: "1px solid var(--border-default)", background: "var(--bg-secondary)", display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <img src={p.file} alt={p.name} style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: "8px" }} />
+                    <div style={{ fontWeight: 700, fontSize: "14px", color: "var(--text-primary)" }}>{p.name}</div>
+                    <div style={{ fontSize: "12px", color: "var(--text-secondary)" }}>{p.useCase}</div>
+                    <div style={{ fontSize: "11px", color: "var(--text-tertiary)", fontFamily: "var(--font-mono)" }}>
+                      x:{p.qrBox.x}% y:{p.qrBox.y}% w:{p.qrBox.w}% h:{p.qrBox.h}%
+                    </div>
+                    {p.isBuiltIn ? (
+                      <span className="pro-chip" style={{ fontSize: "10px", alignSelf: "flex-start" }}>Built-In</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ color: "var(--error)", marginTop: "auto" }}
+                        onClick={async () => {
+                          const res = await fetch(`/api/admin/posters?id=${p.id}`, { method: "DELETE" });
+                          if (res.ok) {
+                            setPosters((prev) => prev.filter((x) => x.id !== p.id));
+                            setStatusMsg("Custom poster deleted.");
+                            setTimeout(() => setStatusMsg(null), 2500);
+                          }
+                        }}
+                      >
+                        <Trash2 size={13} />
+                        <span>Delete</span>
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 

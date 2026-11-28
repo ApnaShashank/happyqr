@@ -3,8 +3,11 @@ import Link from "next/link";
 import Image from "next/image";
 import PageShell from "@/components/PageShell";
 import { QR_TEMPLATES } from "@/data/templates";
-import { POSTER_TEMPLATES } from "@/data/posterTemplates";
+import { POSTER_TEMPLATES, PosterTemplate } from "@/data/posterTemplates";
+import { getMongoDb } from "@/lib/mongodb";
 import { Sparkles, ArrowRight } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "24 QR Code Templates Gallery — One-Click | HappyQR",
@@ -19,8 +22,26 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TemplatesPage() {
+export default async function TemplatesPage() {
   const categories = ["Business", "Restaurant & Café", "Social Media", "Wedding & Events", "Sale & Festival"] as const;
+  let allPosters: PosterTemplate[] = [...POSTER_TEMPLATES];
+  try {
+    const db = await getMongoDb();
+    if (db) {
+      const custom = await db.collection("posters").find({}).sort({ created_at: -1 }).limit(50).toArray();
+      const mapped: PosterTemplate[] = custom.map((d) => ({
+        id: String(d.slug || d._id.toString()),
+        name: String(d.name || "Custom Poster"),
+        useCase: String(d.useCase || "Custom Print Poster"),
+        file: String(d.file || ""),
+        qrBox: d.qrBox || { x: 22, y: 35, w: 56, h: 44 },
+        recommendedTypes: Array.isArray(d.recommendedTypes) ? d.recommendedTypes : [],
+      }));
+      allPosters = [...POSTER_TEMPLATES, ...mapped];
+    }
+  } catch {
+    // fallback to built-in posters
+  }
 
   return (
     <PageShell>
@@ -46,7 +67,7 @@ export default function TemplatesPage() {
             Ready-to-print 1408×1760 posters with an auto-fitted QR slot. Click &quot;Use this poster&quot; to composite your live QR code.
           </p>
           <div className="features-grid">
-            {POSTER_TEMPLATES.map((poster) => (
+            {allPosters.map((poster) => (
               <article key={poster.id} className="feature-card">
                 <div style={{ position: "relative", width: "100%", aspectRatio: "4 / 5", borderRadius: "10px", overflow: "hidden", marginBottom: "14px", border: "1px solid var(--border-subtle)" }}>
                   <Image

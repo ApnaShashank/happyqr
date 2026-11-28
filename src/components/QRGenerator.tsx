@@ -71,6 +71,7 @@ import {
 import { getFrameMargins, drawBoldFrameOnCanvas } from "@/lib/frameRenderer";
 import { POSTER_TEMPLATES, PosterTemplate } from "@/data/posterTemplates";
 import { compositePosterWithQR } from "@/lib/posterComposite";
+import QRScannerModal from "@/components/QRScannerModal";
 
 
 interface SharedConfig {
@@ -333,7 +334,7 @@ export default function QRGenerator({
   initialPosterId,
 }: QRGeneratorProps) {
   // Main encoded text state
-  const [text, setText] = useState("https://happyqr.vercel.app");
+  const [text, setText] = useState("https://happyqr.io");
   const [settings, setSettings] = useState<QRSettings>(defaultSettings);
   const [customStyle, setCustomStyle] = useState<CustomQRStyle>(defaultStyles);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -376,13 +377,10 @@ export default function QRGenerator({
   const [templateCategory, setTemplateCategory] = useState<"Trending" | TemplateCategory>("Trending");
   const [frameCategoryTab, setFrameCategoryTab] = useState<string>("All");
   const [testScanOpen, setTestScanOpen] = useState(false);
-  const [cameraScanResult, setCameraScanResult] = useState<string | null>(null);
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Logo backing shape
   const [logoShape, setLogoShape] = useState<"square" | "rounded" | "circle">("square");
-  const [urlVal, setUrlVal] = useState("https://happyqr.vercel.app");
+  const [urlVal, setUrlVal] = useState("https://happyqr.io");
   const [textVal, setTextVal] = useState("Hello from HappyQR!");
   
   // Email states
@@ -417,11 +415,24 @@ export default function QRGenerator({
   const [openSection, setOpenSection] = useState<"content" | "shapes" | "colors" | "logo" | "frame" | "poster" | null>(
     initialOpenSection !== undefined ? initialOpenSection : "content"
   );
+  const [availablePosters, setAvailablePosters] = useState<PosterTemplate[]>(POSTER_TEMPLATES);
   const [selectedPoster, setSelectedPoster] = useState<PosterTemplate | null>(null);
   const [posterPreviewUrl, setPosterPreviewUrl] = useState<string | null>(null);
   const [posterScanPassed, setPosterScanPassed] = useState<boolean>(true);
   const [posterScanError, setPosterScanError] = useState<string | null>(null);
   const [isCompositingPoster, setIsCompositingPoster] = useState<boolean>(false);
+  const [mobileFloatingLive, setMobileFloatingLive] = useState<boolean>(false);
+
+  useEffect(() => {
+    fetch("/api/posters")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.posters) && d.posters.length > 0) {
+          setAvailablePosters(d.posters);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Mobile floating preview state
   const [isMobileView, setIsMobileView] = useState(false);
@@ -804,7 +815,7 @@ export default function QRGenerator({
   // Compile inputs states into the main text string reactively
   useEffect(() => {
     if (contentType === "url") {
-      setText(urlVal || "https://happyqr.vercel.app");
+      setText(urlVal || "https://happyqr.io");
     } else if (contentType === "text") {
       setText(textVal || "HappyQR Code");
     } else if (contentType === "email") {
@@ -829,9 +840,9 @@ export default function QRGenerator({
         setText("");
       }
     } else if (contentType === "pdf") {
-      setText(pdfUrl || "https://happyqr.vercel.app/sample-menu.pdf");
+      setText(pdfUrl || "");
     } else if (contentType === "audio") {
-      setText(audioUrl || "https://happyqr.vercel.app/sample-audio.mp3");
+      setText(audioUrl || "");
     } else if (contentType === "sms") {
       setText(smsPhone ? `SMSTO:${smsPhone}:${smsBody}` : "");
     } else if (contentType === "whatsapp") {
@@ -1742,41 +1753,75 @@ export default function QRGenerator({
 
   return (
     <>
-      {/*/* ── Mobile Sticky Download Bar (while editing controls) ── */}
+      {/* ── Mobile Sticky Download Bar + Free/Float Live Preview ── */}
       {isMobileView && (
-        <aside className="mobile-sticky-preview-bar" aria-label="Quick download bar">
-          <button
-            type="button"
-            className="mobile-sticky-thumb"
-            onClick={() => {
-              const el = document.getElementById("qr-preview-panel");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
-            }}
-            title="Scroll down to full preview"
-            aria-label="Scroll down to full preview"
-          >
-            {qrDataUrl ? (
-              <img src={qrDataUrl} alt="QR Thumbnail" width={38} height={38} style={{ objectFit: "contain", borderRadius: "6px" }} />
-            ) : (
-              <div style={{ width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div className="spinner" style={{ width: 18, height: 18 }} />
+        <>
+          {mobileFloatingLive && (
+            <div className="mobile-floating-live-card" aria-label="Floating live QR preview">
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "6px" }}>
+                <span style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                  Live Preview
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileFloatingLive(false)}
+                  aria-label="Close floating preview"
+                  style={{ width: "24px", height: "24px", minHeight: "24px", borderRadius: "6px", border: "1px solid var(--border-default)", background: "var(--bg-elevated)", color: "var(--text-primary)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                >
+                  <X size={13} />
+                </button>
               </div>
-            )}
-          </button>
-          <div className="mobile-sticky-info">
-            <span className="mobile-sticky-title">Ready to Export</span>
-            <span className="mobile-sticky-sub">{contentType.toUpperCase()} · {customStyle.downloadSize}px</span>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm mobile-sticky-dl-btn"
-            disabled={!qrDataUrl}
-            onClick={handleDownloadPNG}
-          >
-            <Download size={14} />
-            <span>Download</span>
-          </button>
-        </aside>
+              <div style={{ background: "#FFFFFF", borderRadius: "10px", padding: "8px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--border-subtle)" }}>
+                {selectedPoster && posterPreviewUrl ? (
+                  <img src={posterPreviewUrl} alt="Live Poster Preview" width={140} height={175} style={{ width: "100%", height: "auto", borderRadius: "6px" }} />
+                ) : qrDataUrl ? (
+                  <img src={qrDataUrl} alt="Live QR Preview" width={140} height={140} style={{ width: "100%", height: "auto", borderRadius: "4px" }} />
+                ) : (
+                  <span style={{ fontSize: "11px", color: "#646473", padding: "24px 8px" }}>Enter content</span>
+                )}
+              </div>
+            </div>
+          )}
+
+          <aside className="mobile-sticky-preview-bar" aria-label="Quick download bar">
+            <button
+              type="button"
+              className="mobile-sticky-thumb"
+              onClick={() => setMobileFloatingLive((prev) => !prev)}
+              title={mobileFloatingLive ? "Hide floating preview" : "Pin floating live preview"}
+              aria-label={mobileFloatingLive ? "Hide floating preview" : "Pin floating live preview"}
+            >
+              {qrDataUrl ? (
+                <img src={qrDataUrl} alt="QR Thumbnail" width={38} height={38} style={{ objectFit: "contain", borderRadius: "6px" }} />
+              ) : (
+                <div style={{ width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div className="spinner" style={{ width: 18, height: 18 }} />
+                </div>
+              )}
+            </button>
+            <div className="mobile-sticky-info" onClick={() => setMobileFloatingLive((prev) => !prev)} style={{ cursor: "pointer" }}>
+              <span className="mobile-sticky-title">{mobileFloatingLive ? "Floating On" : "Tap for Live Preview"}</span>
+              <span className="mobile-sticky-sub">{contentType.toUpperCase()} · {customStyle.downloadSize}px</span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ minHeight: "36px", padding: "0 10px", fontSize: "12px" }}
+              onClick={() => setMobileFloatingLive((prev) => !prev)}
+            >
+              {mobileFloatingLive ? "Free" : "Preview"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm mobile-sticky-dl-btn"
+              disabled={!qrDataUrl || !selfScanPassed}
+              onClick={handleDownloadPNG}
+            >
+              <Download size={14} />
+              <span>PNG</span>
+            </button>
+          </aside>
+        </>
       )}
 
       {/* ── One-Click Templates Gallery (Part A4) ── */}
@@ -3314,7 +3359,7 @@ export default function QRGenerator({
           {openSection === "poster" && (
             <div className="collapsible-content" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
               <div style={{ display: "flex", gap: "12px", overflowX: "auto", paddingBottom: "6px" }}>
-                {POSTER_TEMPLATES.map((poster) => {
+                {availablePosters.map((poster) => {
                   const isSelected = selectedPoster?.id === poster.id;
                   const isRecommended = poster.recommendedTypes.includes(contentType);
                   return (
@@ -3456,11 +3501,10 @@ export default function QRGenerator({
                 )}
 
                 {selectedPoster && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "8px" }}>
+                  <div className="qr-poster-actions">
                     <button
                       type="button"
                       className="btn btn-primary"
-                      style={{ height: "48px" }}
                       disabled={!posterPreviewUrl || !posterScanPassed || isCompositingPoster}
                       onClick={() => handleDownloadPosterComposite(1)}
                     >
@@ -3469,7 +3513,6 @@ export default function QRGenerator({
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      style={{ height: "48px" }}
                       disabled={!posterPreviewUrl || !posterScanPassed || isCompositingPoster}
                       onClick={() => handleDownloadPosterComposite(2)}
                     >
@@ -3574,11 +3617,7 @@ export default function QRGenerator({
                       className="btn btn-secondary"
                       style={{ flex: 1 }}
                       disabled={!qrDataUrl}
-                      onClick={() => {
-                        setCameraScanResult(null);
-                        setCameraError(null);
-                        setTestScanOpen(true);
-                      }}
+                      onClick={() => setTestScanOpen(true)}
                       title="Test Scan with Camera or Canvas"
                     >
                       <ScanLine size={14} />
@@ -3668,80 +3707,14 @@ export default function QRGenerator({
           </div>
         </div>
       </div>
-      {/* Test Scan Modal (Part A5) */}
-      {testScanOpen && (
-        <div className="modal-overlay" onClick={() => setTestScanOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "440px" }}>
-            <button className="modal-close" onClick={() => setTestScanOpen(false)} aria-label="Close test scan">
-              <X size={18} />
-            </button>
-            <h3 className="modal-title">Test QR Scannability</h3>
-            <p className="modal-desc" style={{ marginBottom: "14px" }}>
-              Verify your QR code using local canvas decoding or your device camera.
-            </p>
-            <div style={{ padding: "12px", borderRadius: "12px", border: "1px solid var(--border-default)", background: "var(--bg-secondary)", marginBottom: "14px", fontSize: "13px" }}>
-              <strong style={{ color: selfScanPassed ? "var(--success)" : "var(--error)" }}>
-                {selfScanPassed ? "✓ Canvas Self-Decode Passed" : "✕ Canvas Self-Decode Failed"}
-              </strong>
-              <p style={{ color: "var(--text-secondary)", marginTop: "4px", fontSize: "12px", wordBreak: "break-all" }}>
-                {selfScanPassed ? `Decoded payload: ${text}` : selfScanError}
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={async () => {
-                  setCameraError(null);
-                  setCameraScanResult(null);
-                  try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-                    if (videoRef.current) {
-                      videoRef.current.srcObject = stream;
-                      await videoRef.current.play();
-                      const { default: jsQR } = await import("jsqr");
-                      const scanCanvas = document.createElement("canvas");
-                      const scanCtx = scanCanvas.getContext("2d");
-                      const tick = () => {
-                        if (!videoRef.current || videoRef.current.readyState !== 4) {
-                          requestAnimationFrame(tick);
-                          return;
-                        }
-                        scanCanvas.width = videoRef.current.videoWidth;
-                        scanCanvas.height = videoRef.current.videoHeight;
-                        if (scanCtx) {
-                          scanCtx.drawImage(videoRef.current, 0, 0);
-                          const img = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-                          const code = jsQR(img.data, scanCanvas.width, scanCanvas.height);
-                          if (code?.data) {
-                            setCameraScanResult(code.data);
-                            stream.getTracks().forEach((t) => t.stop());
-                            return;
-                          }
-                        }
-                        if (testScanOpen) requestAnimationFrame(tick);
-                      };
-                      requestAnimationFrame(tick);
-                    }
-                  } catch {
-                    setCameraError("Camera access denied or unavailable in this browser.");
-                  }
-                }}
-              >
-                <ScanLine size={14} />
-                <span>Start Camera Scanner</span>
-              </button>
-            </div>
-            <video ref={videoRef} style={{ width: "100%", borderRadius: "10px", display: cameraScanResult || cameraError ? "none" : "block", maxHeight: "220px", objectFit: "cover", background: "#000" }} muted playsInline />
-            {cameraError && <p style={{ color: "var(--error)", fontSize: "12px", marginTop: "8px" }}>{cameraError}</p>}
-            {cameraScanResult && (
-              <div style={{ padding: "10px 12px", borderRadius: "10px", background: "var(--accent-tint)", color: "var(--text-primary)", fontSize: "13px", marginTop: "8px", wordBreak: "break-all" }}>
-                <strong>Camera Scanned:</strong> {cameraScanResult}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Clean QR Scanner & Verifier Modal */}
+      <QRScannerModal
+        isOpen={testScanOpen}
+        onClose={() => setTestScanOpen(false)}
+        currentText={text}
+        selfScanPassed={selfScanPassed}
+        selfScanError={selfScanError}
+      />
     </>
   );
 }
